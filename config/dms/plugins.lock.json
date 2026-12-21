@@ -1,0 +1,53 @@
+{
+  "lockfileVersion": 1,
+  "plugins": {
+    "acerSensePro": {
+      "repo": "https://github.com/Dhruv1249/dms-acer-sense",
+      "commit": "58d16adee8774361b3dc2bc671e3688fd4a5e4aa"
+    },
+    "bongoCat": {
+      "repo": "https://github.com/hthienloc/dms-plugins",
+      "path": "bongoCat",
+      "commit": "beda168415a328b399c48d1ba2125af620d843ee"
+    },
+    "calculator": {
+      "repo": "https://github.com/rochacbruno/DankCalculator",
+      "commit": "de63b2a40b823d6c08fb17dcf772251cf697e1e6"
+    },
+    "cast": {
+      "repo": "https://github.com/Conava/dux-plugins",
+      "path": "Cast",
+      "commit": "6b514041b8d9224cb159c7aecd9d333a12c01137"
+    },
+    "cavaVisualizer": {
+      "repo": "https://github.com/ernestowgg/cava-visualizer",
+      "commit": "2d08bef95bc7cd170ad5730a27791c9af6d80a52"
+    },
+    "dankKDEConnect": {
+      "repo": "https://github.com/duxlabs-dev/dux-plugins",
+      "path": "DankKDEConnect",
+      "commit": "8721d2b15303006a670d24ea4f92d50bf601260c"
+    },
+    "emojiLauncher": {
+      "repo": "https://github.com/devnullvoid/dms-emoji-launcher",
+      "commit": "cd7bbba76c0d9b8da65337de5125659846e1ce5c"
+    },
+    "fullscreenPowerMenu": {
+      "repo": "https://github.com/JDKamalakar/DMS-Fullscreen_Power_Menu",
+      "commit": "76dcaf70c71aac64e04aa2f4d37958248587e54f"
+    },
+    "mediaPlayer": {
+      "repo": "https://github.com/bernardopg/mediaPlayer",
+      "commit": "0d4b75e7fe67942e1920e416124ef572c76e5dce"
+    },
+    "quickCapture": {
+      "repo": "https://github.com/hthienloc/dms-plugins",
+      "path": "quickCapture",
+      "commit": "beda168415a328b399c48d1ba2125af620d843ee"
+    },
+    "warpToggle": {
+      "repo": "https://github.com/ahmed-mekky/dms-warp-toggle",
+      "commit": "ba966c2e05999e8044019119c56169929db5f6ff"
+    }
+  }
+}

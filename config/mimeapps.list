@@ -1,0 +1,42 @@
+[Default Applications]
+inode/directory=org.kde.dolphin.desktop
+application/pdf=org.gnome.Papers.desktop
+
+# Images (Loupe; fallback: imv)
+image/png=org.gnome.Loupe.desktop
+image/jpeg=org.gnome.Loupe.desktop
+image/webp=org.gnome.Loupe.desktop
+image/gif=org.gnome.Loupe.desktop
+image/svg+xml=org.gnome.Loupe.desktop
+
+# Video (Celluloid; fallback: mpv)
+video/mp4=io.github.celluloid_player.Celluloid.desktop
+video/x-matroska=io.github.celluloid_player.Celluloid.desktop
+video/webm=io.github.celluloid_player.Celluloid.desktop
+video/quicktime=io.github.celluloid_player.Celluloid.desktop
+video/avi=io.github.celluloid_player.Celluloid.desktop
+video/mpeg=io.github.celluloid_player.Celluloid.desktop
+video/x-msvideo=io.github.celluloid_player.Celluloid.desktop
+
+# Archives
+application/zip=org.gnome.FileRoller.desktop
+application/x-tar=org.gnome.FileRoller.desktop
+application/gzip=org.gnome.FileRoller.desktop
+application/x-7z-compressed=org.gnome.FileRoller.desktop
+application/x-rar=org.gnome.FileRoller.desktop
+
+# Text & Code (DMS Notepad; fallbacks: gnome-text-editor, kate)
+text/plain=dms-notepad.desktop
+text/markdown=dms-notepad.desktop
+text/csv=dms-notepad.desktop
+text/x-lua=dms-notepad.desktop
+text/x-python=dms-notepad.desktop
+text/x-shellscript=dms-notepad.desktop
+application/json=dms-notepad.desktop
+application/toml=dms-notepad.desktop
+application/yaml=dms-notepad.desktop
+
+# Browser
+x-scheme-handler/http=zen.desktop
+x-scheme-handler/https=zen.desktop
+x-scheme-handler/chrome=zen.desktop

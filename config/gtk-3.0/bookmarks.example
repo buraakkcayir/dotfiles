@@ -1,0 +1,10 @@
+# Copy to ~/.config/gtk-3.0/bookmarks and replace <USER> with your username.
+# Remove GDrive/iCloud lines if you don't mount them.
+file:///home/<USER> Home
+file:///home/<USER>/Documents Documents
+file:///home/<USER>/Downloads Downloads
+file:///home/<USER>/Music Music
+file:///home/<USER>/Pictures Pictures
+file:///home/<USER>/Videos Videos
+file:///home/<USER>/GDrive GDrive
+file:///home/<USER>/iCloud iCloud

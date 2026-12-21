@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Persistent ntfy.sh JSON stream listener for iPhone, Apple Watch, and Nothing Phone 1 batteries."""
+import fcntl
+import json
+import os
+import time
+import urllib.request
+from urllib.parse import parse_qs
+
+TOPIC = os.environ.get("APPLE_NTFY_TOPIC", "").strip()
+if not TOPIC:
+    raise SystemExit("Set APPLE_NTFY_TOPIC in ~/.config/apple-ntfy.env before running.")
+CACHE_PATH = os.path.expanduser("~/.cache/apple-devices-battery.json")
+LOCK_PATH = os.path.expanduser("~/.cache/apple-devices-battery.lock")
+URL = f"https://ntfy.sh/{TOPIC}/json?since=12h"
+
+
+def to_bool(val):
+    if isinstance(val, bool):
+        return val
+    return str(val).strip().lower() in ("1", "true", "yes", "on", "charging")
+
+
+def parse_message(msg):
+    msg = (msg or "").strip()
+    if not msg:
+        return {}
+    if msg.startswith("{"):
+        try:
+            data = json.loads(msg)
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            return {}
+    # Support query-string style: "watch=18&watch_charging=1" or "iphone=65"
+    parsed = parse_qs(msg)
+    if parsed:
+        return {k: v[0] for k, v in parsed.items()}
+    return {}
+
+
+def update_cache(params, msg_ts):
+    os.makedirs(os.path.dirname(CACHE_PATH), exist_ok=True)
+    with open(LOCK_PATH, "a+", encoding="utf-8") as lockf:
+        fcntl.flock(lockf, fcntl.LOCK_EX)
+        try:
+            with open(CACHE_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if not isinstance(data, dict):
+                data = {}
+        except Exception:
+            data = {}
+
+        ts = float(msg_ts) if msg_ts else time.time()
+        # Live keys update timestamp even when percentage is unchanged and clear stale flag.
+        live_mapping = [
+            ("watch", ("watch", "apple_watch", "w"), ("watch_charging", "apple_watch_charging")),
+            ("iphone", ("iphone", "phone", "i"), ("iphone_charging", "phone_charging")),
+            ("nothing", ("nothing", "nothing_phone", "nothing1", "np1"), ("nothing_charging", "np1_charging")),
+            ("airpods_left", ("airpods_left", "airpods_l"), ("airpods_left_charging",)),
+            ("airpods_right", ("airpods_right", "airpods_r"), ("airpods_right_charging",)),
+            ("airpods_case", ("airpods_case", "airpods", "case"), ("airpods_case_charging",)),
+        ]
+        # Cached keys mark the entry stale (grayed out) and do NOT refresh ts if the percentage is unchanged.
+        cached_mapping = [
+            ("watch", ("watch_cached", "apple_watch_cached"), ("watch_charging", "apple_watch_charging")),
+            ("iphone", ("iphone_cached", "phone_cached"), ("iphone_charging", "phone_charging")),
+            ("nothing", ("nothing_cached", "np1_cached"), ("nothing_charging", "np1_charging")),
+            ("airpods_left", ("airpods_left_cached", "airpods_l_cached"), ("airpods_left_charging",)),
+            ("airpods_right", ("airpods_right_cached", "airpods_r_cached"), ("airpods_right_charging",)),
+            ("airpods_case", ("airpods_case_cached", "airpods_cached", "case_cached"), ("airpods_case_charging",)),
+        ]
+
+        changed = False
+        live_present = set()
+        for dest, keys, ch_keys in live_mapping:
+            val = None
+            for k in keys:
+                if k in params and params[k] not in (None, ""):
+                    val = params[k]
+                    break
+            if val is None:
+                continue
+            try:
+                pct = int(round(float(str(val).replace("%", "").strip())))
+            except (TypeError, ValueError):
+                continue
+            if not (1 <= pct <= 100):
+                continue
+            # Always prefer live over cached within the same payload, even if skipped as duplicate ts.
+            live_present.add(dest)
+            prev = data.get(dest)
+            if isinstance(prev, dict) and prev.get("ts", 0) >= ts:
+                continue
+            charging = False
+            for ck in ch_keys:
+                if ck in params:
+                    charging = to_bool(params[ck])
+                    break
+            data[dest] = {"percentage": pct, "charging": charging, "ts": ts, "stale": False, "source": "ntfy"}
+            changed = True
+
+        for dest, keys, ch_keys in cached_mapping:
+            if dest in live_present:
+                continue
+            val = None
+            for k in keys:
+                if k in params and params[k] not in (None, ""):
+                    val = params[k]
+                    break
+            if val is None:
+                continue
+            try:
+                pct = int(round(float(str(val).replace("%", "").strip())))
+            except (TypeError, ValueError):
+                continue
+            if not (1 <= pct <= 100):
+                continue
+            prev = data.get(dest)
+            prev_pct = prev.get("percentage") if isinstance(prev, dict) else None
+            prev_ts = float(prev.get("ts", 0) or 0) if isinstance(prev, dict) else 0
+            # Never let an older or same-second cached payload overwrite a newer/live entry.
+            if isinstance(prev, dict) and (prev_ts > ts or (prev_ts == ts and prev.get("stale") is False)):
+                continue
+            # Keep the old timestamp if the cached percentage hasn't changed; mark stale regardless.
+            new_ts = ts if (prev_pct is None or pct != prev_pct) else prev_ts
+            if prev_pct == pct and isinstance(prev, dict) and prev.get("stale") is True:
+                continue
+            data[dest] = {"percentage": pct, "charging": False, "ts": new_ts, "stale": True, "source": "ntfy_cached"}
+            changed = True
+
+        # Mirror airpods_left -> airpods_right when only airpods_left is sent
+        if any(k in params for k in ("airpods_left", "airpods_left_cached")) and not any(
+            k in params for k in ("airpods_right", "airpods_r", "airpods_right_cached", "airpods_r_cached")
+        ):
+            left_entry = data.get("airpods_left")
+            if isinstance(left_entry, dict):
+                prev_r = data.get("airpods_right")
+                if not (isinstance(prev_r, dict) and prev_r.get("ts", 0) >= left_entry.get("ts", 0)):
+                    data["airpods_right"] = dict(left_entry)
+                    changed = True
+
+        if changed:
+            tmp = f"{CACHE_PATH}.{os.getpid()}.tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(data, f)
+            os.replace(tmp, CACHE_PATH)
+
+
+def listen():
+    req = urllib.request.Request(URL, headers={"User-Agent": "apple-ntfy-listen/1.0"})
+    with urllib.request.urlopen(req, timeout=90) as resp:
+        for raw_line in resp:
+            line = raw_line.decode("utf-8", errors="ignore").strip()
+            if not line:
+                continue
+            try:
+                event = json.loads(line)
+            except Exception:
+                continue
+            if event.get("event") != "message":
+                continue
+            params = parse_message(event.get("message", ""))
+            if params:
+                update_cache(params, event.get("time"))
+
+
+def main():
+    while True:
+        try:
+            listen()
+        except Exception:
+            time.sleep(5)
+
+
+if __name__ == "__main__":
+    main()

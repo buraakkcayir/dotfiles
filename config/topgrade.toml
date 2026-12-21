@@ -1,0 +1,18 @@
+[misc]
+cleanup = false
+disable = [
+    "self_update",
+    "shell",
+    "github_cli_extensions",
+    "github_cli_skills",
+    "antigravity_cli",
+    "containers",
+    "dotnet",
+    "micro",
+    "lensfun",
+    "flatpak",
+    "dms_plugins",
+]
+
+[commands]
+"DMS Plugins (registry only)" = "~/.config/dms/update-registry-plugins.sh"

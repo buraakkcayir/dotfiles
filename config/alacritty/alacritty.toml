@@ -1,0 +1,43 @@
+# Matched 1:1 with Konsole (MaterialYou.colorscheme + Konsole.profile)
+[font]
+size = 11.0
+
+[font.normal]
+family = "SF Mono"
+style = "Regular"
+
+[window]
+padding = { x = 10, y = 10 }
+decorations = "None"
+opacity = 0.92
+blur = true
+
+[scrolling]
+history = 100000
+
+[cursor]
+style = { shape = "Block", blinking = "Off" }
+
+[colors.primary]
+background = "#131318"
+foreground = "#e4e1e9"
+
+[colors.normal]
+black   = "#0d0e13"
+red     = "#ffb4ab"
+green   = "#e6bad7"
+yellow  = "#c4c5dd"
+blue    = "#bcc3ff"
+magenta = "#e6bad7"
+cyan    = "#c4c5dd"
+white   = "#e4e1e9"
+
+[colors.bright]
+black   = "#c7c5d0"
+red     = "#ffb4ab"
+green   = "#ffd7f0"
+yellow  = "#e0e1f9"
+blue    = "#dfe0ff"
+magenta = "#e6bad7"
+cyan    = "#bcc3ff"
+white   = "#ffffff"

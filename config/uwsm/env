@@ -1,0 +1,2 @@
+# UWSM: shared environment variables for all compositors
+export EDITOR=nano

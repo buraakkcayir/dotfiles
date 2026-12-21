@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# KDE accent color'dan cava config ailesi uretir:
+#   ~/.config/cava/config                (default)
+#   ~/.config/cava/profiles-accent/    (5 varyasyon)
+# kdeglobals degisince yeniden uretir (accentColorFromWallpaper dahil).
+# Renkleri elle degistirmek anlamsizdir; accent degisince ezilir.
+set -u
+
+dir="$HOME/.config/cava/profiles-accent"
+state="$HOME/.cache/cava-accent"
+
+gen() {
+  python3 - "$1" "$HOME/.config/cava/config" "$dir" > /dev/null <<'PYEOF'
+import sys, os, colorsys
+
+accent, config_path, outdir = sys.argv[1], sys.argv[2], sys.argv[3]
+r, g, b = [int(x) / 255 for x in accent.split(",")]
+H, L, S = colorsys.rgb_to_hls(r, g, b)
+
+def hx(dl, ds=0.0):
+    rr, gg, bb = colorsys.hls_to_rgb(
+        H, min(1, max(0, L + dl)), min(1, max(0, S + ds)))
+    return "#%02x%02x%02x" % (round(rr * 255), round(gg * 255), round(bb * 255))
+
+def config(colors, general, smoothing):
+    lines = [
+        f"# cava-accent-sync tarafindan uretildi (accent: {accent}).",
+        "# Renkler accent color'dan gelir; elle renk degisikligi ezilir.",
+        "[general]",
+    ]
+    lines += [f"{k} = {v}" for k, v in general]
+    lines += ["", "[smoothing]"] + [f"{k} = {v}" for k, v in smoothing]
+    lines += ["", "[color]", "foreground = white", "gradient = 1",
+              f"gradient_count = {len(colors)}"]
+    lines += [f"gradient_color_{i+1} = '{c}'" for i, c in enumerate(colors)]
+    return "\n".join(lines) + "\n"
+
+variants = {
+    # varsayilan: begenilen akici gorunum
+    "config": config(
+        [hx(0.25), hx(0), hx(-0.15)],
+        [("bar_width", 2), ("bar_spacing", 2), ("mode", "normal"), ("framerate", 60)],
+        [("noise_reduction", 85), ("gravity", 10)]),
+    # 1 - ince: 1px barlar, yuksek cozunurluk
+    "01-ince": config(
+        [hx(0.30), hx(0)],
+        [("bar_width", 1), ("bar_spacing", 1), ("mode", "normal"), ("framerate", 90)],
+        [("noise_reduction", 40), ("gravity", 70)]),
+    # 2 - kalin: genis barlar, genis ton araligi
+    "02-kalin": config(
+        [hx(0.35), hx(0.15), hx(0), hx(-0.20)],
+        [("bar_width", 4), ("bar_spacing", 3), ("mode", "normal"),
+         ("framerate", 60), ("monstercat", 1.2)],
+        [("noise_reduction", 60), ("gravity", 45)]),
+    # 3 - nokta: retro nokta modu
+    "03-nokta": config(
+        [hx(0.25), hx(0), hx(-0.15)],
+        [("bar_width", 4), ("bar_spacing", 2), ("mode", "dot"), ("framerate", 30)],
+        [("noise_reduction", 70), ("gravity", 30)]),
+    # 4 - akis: cok yumusak, neredeyse su gibi
+    "04-akis": config(
+        [hx(0.20), hx(0.05), hx(-0.10)],
+        [("bar_width", 2), ("bar_spacing", 2), ("mode", "normal"), ("framerate", 60)],
+        [("noise_reduction", 92), ("gravity", 5)]),
+    # 5 - spike: sert tepkili, monstercat ile vurgulu
+    "05-spike": config(
+        [hx(0.40, -0.10), hx(0.10), hx(-0.05), hx(-0.30)],
+        [("bar_width", 2), ("bar_spacing", 1), ("mode", "normal"),
+         ("framerate", 90), ("monstercat", 2.0)],
+        [("noise_reduction", 25), ("gravity", 85)]),
+}
+
+os.makedirs(outdir, exist_ok=True)
+for name, text in variants.items():
+    path = config_path if name == "config" else os.path.join(outdir, name)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(text)
+    os.replace(tmp, path)
+PYEOF
+}
+
+current() {
+  awk -F= '/^AccentColor=/{gsub(/ /, "", $2); print $2; exit}' "$HOME/.config/kdeglobals"
+}
+
+last=""
+[ -f "$state" ] && last=$(cat "$state" 2>/dev/null)
+
+acc=$(current)
+if [ -n "$acc" ] && [ "$acc" != "$last" ]; then
+  gen "$acc"
+  printf '%s' "$acc" > "$state"
+  last="$acc"
+fi
+
+# kwriteconfig6 (KConfig) dosyayi temp+rename ile yazar: kdeglobals.lock olusturur,
+# temp dosyayi kdeglobals'a renamer. Izlenen dosya-inode'u bu yuzden bos kalir,
+# ayrica tek-olay modu ilk olayda (lock dosyasi) cikip asil MOVED_TO'yu kacirir.
+# Cozum: ~/.config dizinini monitor modunda izle, kdeglobals olaylarini sec.
+while read -r ev; do
+  [ "$ev" = "kdeglobals" ] || continue
+  sleep 0.3   # toplu yazimlar gecici degere dusebilir, kisa bekle
+  acc=$(current)
+  if [ -n "$acc" ] && [ "$acc" != "$last" ]; then
+    gen "$acc"
+    printf '%s' "$acc" > "$state"
+    last="$acc"
+  fi
+done < <(inotifywait -q -m -e modify,close_write,create,moved_to --format '%f' "$HOME/.config" 2>/dev/null)

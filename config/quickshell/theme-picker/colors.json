@@ -1,0 +1,15 @@
+{
+  "background": "#131318",
+  "surface": "#1f1f25",
+  "surfaceHigh": "#29292f",
+  "surfaceHighest": "#34343a",
+  "text": "#e4e1e9",
+  "subtext": "#c7c5d0",
+  "primary": "#bcc3ff",
+  "onPrimary": "#242c61",
+  "primaryContainer": "#3b4279",
+  "onPrimaryContainer": "#dfe0ff",
+  "error": "#ffb4ab",
+  "selectedBorder": "#bcc3ff",
+  "unselectedBorder": "#46464f"
+}

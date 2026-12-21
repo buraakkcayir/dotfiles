@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Launch slanted Omarchy-style Quickshell theme/wallpaper picker if available
+if command -v quickshell >/dev/null 2>&1; then
+    if pgrep -f "quickshell.*theme-picker" >/dev/null 2>&1; then
+        pkill -f "quickshell.*theme-picker"
+        exit 0
+    fi
+    exec quickshell -p "$HOME/.config/quickshell/theme-picker"
+fi
+
+# Fallback: Wofi preview picker
+WP_DIR="$HOME/Pictures/Wallpapers"
+THUMB_DIR="$HOME/.cache/wallpaper-thumbs"
+mkdir -p "$WP_DIR" "$THUMB_DIR"
+
+if pgrep -x wofi >/dev/null 2>&1; then
+    pkill -x wofi
+    exit 0
+fi
+
+mapfile -t FILES < <(find -L "$WP_DIR" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort)
+[ "${#FILES[@]}" -eq 0 ] && exit 1
+
+declare -A PATH_MAP
+MENU=""
+for f in "${FILES[@]}"; do
+    rel="${f#$WP_DIR/}"
+    hash_name=$(printf '%s' "$f" | sha1sum | cut -d' ' -f1)
+    thumb="$THUMB_DIR/$hash_name.png"
+    if [ ! -f "$thumb" ] && command -v magick >/dev/null 2>&1; then
+        magick "$f[0]" -thumbnail 160x90^ -gravity center -extent 160x90 "$thumb" 2>/dev/null || cp "$f" "$thumb"
+    fi
+    icon="$thumb"; [ -f "$icon" ] || icon="$f"
+    PATH_MAP["$rel"]="$f"
+    MENU+="img:${icon}:text:${rel}\n"
+done
+
+CHOICE=$(printf '%b' "$MENU" | wofi --dmenu --allow-images --insensitive -p "Wallpaper" --width 640 --height 520 || true)
+[ -z "$CHOICE" ] && exit 0
+REL="${CHOICE##*:text:}"
+TARGET="${PATH_MAP[$REL]:-}"
+[ -n "$TARGET" ] && [ -f "$TARGET" ] && exec "$HOME/.local/bin/wallpaper-set" "$TARGET"

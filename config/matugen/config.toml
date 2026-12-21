@@ -1,0 +1,26 @@
+[config]
+reload_apps = false
+
+[templates.hyprland]
+input_path = "~/.config/matugen/templates/hyprland.lua.tmpl"
+output_path = "~/.config/hypr/colors.lua"
+
+[templates.konsole]
+input_path = "~/.config/matugen/templates/konsole.colorscheme.tmpl"
+output_path = "~/.local/share/konsole/MaterialYou.colorscheme"
+
+[templates.kde]
+input_path = "~/.config/matugen/templates/kde.colors.tmpl"
+output_path = "~/.local/share/color-schemes/MatugenDark.colors"
+
+[templates.gtk3]
+input_path = "~/.config/matugen/templates/gtk.css.tmpl"
+output_path = "~/.config/gtk-3.0/colors.css"
+
+[templates.gtk4]
+input_path = "~/.config/matugen/templates/gtk.css.tmpl"
+output_path = "~/.config/gtk-4.0/colors.css"
+
+[templates.quickshell_picker]
+input_path = "~/.config/matugen/templates/quickshell-colors.json.tmpl"
+output_path = "~/.config/quickshell/theme-picker/colors.json"

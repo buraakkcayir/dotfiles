@@ -1,0 +1,396 @@
+#!/usr/bin/env python3
+"""Unified battery reader merging:
+1. USB cable (iPhone via ideviceinfo, Android via adb — checked only if USB device present)
+2. KDE Connect (all reachable paired devices)
+3. ntfy / Shortcut / MacroDroid cache (~/.cache/apple-devices-battery.json)
+4. LibrePods (AirPods Pro L / R / Case)
+
+Each device maps to a single canonical key so duplicates never appear.
+The freshest / most reliable reading wins. Non-live readings always include lastSeen.
+"""
+import fcntl
+import glob
+import json
+import os
+import re
+import subprocess
+import time
+
+CACHE_PATH = os.path.expanduser("~/.cache/apple-devices-battery.json")
+LOCK_PATH = os.path.expanduser("~/.cache/apple-devices-battery.lock")
+LIBREPODS_BRIDGE = os.path.expanduser("~/.local/bin/librepods-bridge.sh")
+STALE_SEC = 3600  # mark push/cached readings offline after 1 hour without update
+
+
+def read_cache():
+    try:
+        with open(CACHE_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            return data
+    except Exception:
+        pass
+    return {}
+
+
+def write_cache(data):
+    try:
+        os.makedirs(os.path.dirname(CACHE_PATH), exist_ok=True)
+        tmp = f"{CACHE_PATH}.{os.getpid()}.tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        os.replace(tmp, CACHE_PATH)
+    except Exception:
+        pass
+
+
+def fmt_ago(ts, now):
+    if not ts:
+        return ""
+    diff = max(0, int(now - ts))
+    if diff < 60:
+        return "just now"
+    if diff < 3600:
+        return f"{diff // 60}m ago"
+    if diff < 86400:
+        return f"{diff // 3600}h ago"
+    return f"{diff // 86400}d ago"
+
+
+def canonical_key(name, fallback_key):
+    nl = (name or "").lower()
+    if "iphone" in nl:
+        return "iphone"
+    if "nothing" in nl:
+        return "nothing"
+    if "apple watch" in nl or nl == "watch":
+        return "watch"
+    return fallback_key
+
+
+def usb_has_vendor(vendor_ids):
+    for p in glob.glob("/sys/bus/usb/devices/*/idVendor"):
+        try:
+            with open(p, "r", encoding="utf-8") as f:
+                if f.read().strip().lower() in vendor_ids:
+                    return True
+        except Exception:
+            continue
+    return False
+
+
+def read_usb_devices(now):
+    devices = []
+
+    # iPhone over USB (Apple vendor 05ac)
+    if usb_has_vendor({"05ac"}):
+        try:
+            r = subprocess.run(
+                ["ideviceinfo", "-q", "com.apple.mobile.battery"],
+                capture_output=True, text=True, timeout=1.2
+            )
+            if r.returncode == 0:
+                m_pct = re.search(r"BatteryCurrentCapacity:\s*(\d+)", r.stdout)
+                if m_pct:
+                    pct = int(m_pct.group(1))
+                    charging = bool(re.search(r"BatteryIsCharging:\s*true", r.stdout, re.I))
+                    ext_connected = bool(re.search(r"ExternalConnected:\s*true", r.stdout, re.I))
+                    name = "iPhone"
+                    try:
+                        rn = subprocess.run(
+                            ["ideviceinfo", "-k", "DeviceName"],
+                            capture_output=True, text=True, timeout=0.8
+                        )
+                        if rn.returncode == 0 and rn.stdout.strip():
+                            name = rn.stdout.strip()
+                    except Exception:
+                        pass
+                    devices.append({
+                        "key": "iphone",
+                        "name": name,
+                        "icon": "smartphone",
+                        "percentage": max(0, min(100, pct)),
+                        "charging": charging or ext_connected,
+                        "ts": now,
+                        "live": True,
+                        "priority": 3,
+                        "source": "usb",
+                    })
+        except Exception:
+            pass
+
+    # Android (Nothing Phone 1: vendor 2970 / 05c6 / 18d1) over USB via adb
+    if usb_has_vendor({"2970", "05c6", "18d1"}):
+        try:
+            rd = subprocess.run(
+                ["adb", "devices"],
+                capture_output=True, text=True, timeout=1.0
+            )
+            if rd.returncode == 0 and "\tdevice" in rd.stdout:
+                rb = subprocess.run(
+                    ["adb", "shell", "dumpsys", "battery"],
+                    capture_output=True, text=True, timeout=1.2
+                )
+                if rb.returncode == 0:
+                    m_lvl = re.search(r"^\s*level:\s*(\d+)", rb.stdout, re.M)
+                    if m_lvl:
+                        pct = int(m_lvl.group(1))
+                        charging = bool(
+                            re.search(r"^\s*(AC|USB|Wireless)\s+powered:\s*true", rb.stdout, re.M)
+                        )
+                        rm = subprocess.run(
+                            ["adb", "shell", "getprop", "ro.product.model"],
+                            capture_output=True, text=True, timeout=0.8
+                        )
+                        model = rm.stdout.strip() if rm.returncode == 0 and rm.stdout.strip() else "Android Phone"
+                        ckey = canonical_key(model, "android_usb")
+                        devices.append({
+                            "key": ckey,
+                            "name": "Nothing Phone 1" if ckey == "nothing" else model,
+                            "icon": "smartphone",
+                            "percentage": max(0, min(100, pct)),
+                            "charging": charging,
+                            "ts": now,
+                            "live": True,
+                            "priority": 3,
+                            "source": "usb",
+                        })
+        except Exception:
+            pass
+
+    return devices
+
+
+def busctl_get(path, iface, prop):
+    r = subprocess.run(
+        ["busctl", "--user", "get-property", "org.kde.kdeconnect", path, iface, prop],
+        capture_output=True, text=True, timeout=1.2
+    )
+    if r.returncode != 0:
+        return None
+    return r.stdout.strip()
+
+
+def decode_busctl_str(raw, fallback):
+    m = re.search(r'"(.*)"', raw or "")
+    if not m:
+        return fallback
+    return re.sub(r'\\([0-7]{3})', lambda x: chr(int(x.group(1), 8)), m.group(1)).encode("latin1").decode("utf-8", errors="replace")
+
+
+def read_kdeconnect_live(now):
+    devices = []
+    try:
+        r = subprocess.run(
+            ["busctl", "--user", "call", "org.kde.kdeconnect", "/modules/kdeconnect",
+             "org.kde.kdeconnect.daemon", "devices", "bb", "true", "true"],
+            capture_output=True, text=True, timeout=1.5
+        )
+        if r.returncode != 0:
+            return devices
+        ids = re.findall(r'"([^"]+)"', r.stdout)
+    except Exception:
+        return devices
+
+    for dev_id in ids:
+        base = f"/modules/kdeconnect/devices/{dev_id}"
+        try:
+            name = decode_busctl_str(busctl_get(base, "org.kde.kdeconnect.device", "name"), dev_id)
+            dev_type = decode_busctl_str(busctl_get(base, "org.kde.kdeconnect.device", "type"), "phone").lower()
+            charge_raw = busctl_get(f"{base}/battery", "org.kde.kdeconnect.device.battery", "charge")
+            if charge_raw is None:
+                continue
+            charge = int(charge_raw.split()[-1])
+            if charge < 0 or charge > 100:
+                continue
+            ch_raw = busctl_get(f"{base}/battery", "org.kde.kdeconnect.device.battery", "isCharging")
+            charging = bool(ch_raw and "true" in ch_raw)
+            icon = "tablet" if dev_type == "tablet" else ("laptop" if dev_type in ("desktop", "laptop") else "smartphone")
+            ckey = canonical_key(name, f"kde_{dev_id}")
+            devices.append({
+                "key": ckey,
+                "name": name,
+                "icon": icon,
+                "percentage": charge,
+                "charging": charging,
+                "ts": now,
+                "live": True,
+                "priority": 2,
+                "source": "kdeconnect",
+            })
+        except Exception:
+            continue
+    return devices
+
+
+def read_airpods_live(now):
+    try:
+        r = subprocess.run(
+            ["bash", LIBREPODS_BRIDGE, "status"],
+            capture_output=True, text=True, timeout=1.5
+        )
+        if r.returncode != 0 or not r.stdout.strip():
+            return []
+        s = json.loads(r.stdout.strip())
+        if not s.get("connected"):
+            return []
+        name = s.get("deviceName") or "AirPods"
+        out = []
+        for field, suffix, icon in (
+            ("left", "L", "earbuds"),
+            ("right", "R", "earbuds"),
+            ("case", "Case", "battery_charging_full"),
+        ):
+            val = s.get(field, -1)
+            if isinstance(val, (int, float)) and val >= 0 and (field != "case" or val > 0):
+                out.append({
+                    "key": f"airpods_{field}",
+                    "name": f"{name} ({suffix})",
+                    "icon": icon,
+                    "percentage": int(round(val)),
+                    "charging": False,
+                    "ts": now,
+                    "live": True,
+                    "priority": 3,
+                    "source": "librepods",
+                })
+        return out
+    except Exception:
+        return []
+
+
+def pick_best(candidates):
+    """Pick the single best candidate: live (USB > KDE Connect / LibrePods) beats non-live; among non-live, newest ts wins."""
+    return max(candidates, key=lambda c: (1 if c.get("live") else 0, c.get("priority", 0) if c.get("live") else 0, c.get("ts", 0)))
+
+
+def main():
+    now = time.time()
+    os.makedirs(os.path.dirname(CACHE_PATH), exist_ok=True)
+    lockf = open(LOCK_PATH, "a+", encoding="utf-8")
+    fcntl.flock(lockf, fcntl.LOCK_EX)
+    cache = read_cache()
+    changed = False
+
+    history = cache.get("history")
+    if not isinstance(history, dict):
+        history = {}
+        cache["history"] = history
+
+    # Normalize any old kde_* keys in history to canonical keys
+    normalized_history = {}
+    for k, h in history.items():
+        if not isinstance(h, dict):
+            continue
+        ck = canonical_key(h.get("name", ""), k)
+        prev = normalized_history.get(ck)
+        if not prev or h.get("ts", 0) >= prev.get("ts", 0):
+            h_copy = dict(h)
+            h_copy["key"] = ck
+            normalized_history[ck] = h_copy
+    if set(normalized_history.keys()) != set(history.keys()):
+        history = normalized_history
+        cache["history"] = history
+        changed = True
+
+    candidates = {}
+
+    def add_candidate(d):
+        candidates.setdefault(d["key"], []).append(d)
+
+    # 1. Live sources
+    for d in read_usb_devices(now) + read_kdeconnect_live(now) + read_airpods_live(now):
+        add_candidate(d)
+        history[d["key"]] = {
+            "key": d["key"],
+            "name": d["name"],
+            "icon": d["icon"],
+            "percentage": d["percentage"],
+            "charging": d["charging"],
+            "ts": now,
+            "source": d["source"],
+        }
+        changed = True
+
+    # 2. Push sources (ntfy / AllMyBatteries / Shortcuts / MacroDroid)
+    for sc_key, label, icon in (
+        ("watch", "Apple Watch", "watch"),
+        ("iphone", "iPhone", "smartphone"),
+        ("nothing", "Nothing Phone 1", "smartphone"),
+        ("airpods_left", "AirPods Pro (L)", "earbuds"),
+        ("airpods_right", "AirPods Pro (R)", "earbuds"),
+        ("airpods_case", "AirPods Pro (Case)", "battery_charging_full"),
+    ):
+        entry = cache.get(sc_key)
+        if not isinstance(entry, dict):
+            continue
+        pct = entry.get("percentage")
+        if not isinstance(pct, (int, float)) or pct < 0 or pct > 100:
+            continue
+        ts = float(entry.get("ts", 0) or 0)
+        is_stale = bool(entry.get("stale", False)) or ((now - ts) > STALE_SEC if ts else True)
+        # Preserve prettier name from history if we have one (e.g. "burak’s iPhone")
+        hist_name = history.get(sc_key, {}).get("name") if isinstance(history.get(sc_key), dict) else None
+        add_candidate({
+            "key": sc_key,
+            "name": hist_name or label,
+            "icon": icon,
+            "percentage": int(round(pct)),
+            "charging": False if is_stale else bool(entry.get("charging", False)),
+            "ts": ts,
+            "live": False,
+            "stale": is_stale,
+            "priority": 1,
+            "source": entry.get("source", "ntfy"),
+        })
+
+    # 3. History fallback (offline devices)
+    for k, h in history.items():
+        if not isinstance(h, dict):
+            continue
+        pct = h.get("percentage")
+        if not isinstance(pct, (int, float)) or pct < 0 or pct > 100:
+            continue
+        add_candidate({
+            "key": k,
+            "name": h.get("name", k),
+            "icon": h.get("icon", "devices"),
+            "percentage": int(round(pct)),
+            "charging": False,
+            "ts": float(h.get("ts", 0) or 0),
+            "live": False,
+            "priority": 0,
+            "source": h.get("source", "history"),
+        })
+
+    # Build final deduplicated list (live first, then push, then stale/offline)
+    order = {"nothing": 0, "iphone": 1, "watch": 2, "airpods_left": 3, "airpods_right": 4, "airpods_case": 5}
+    winners = [pick_best(cands) for cands in candidates.values()]
+    winners.sort(key=lambda d: (0 if d["live"] else 1, order.get(d["key"], 99), -d["ts"]))
+
+    result = []
+    for d in winners:
+        ts = d.get("ts", 0)
+        is_offline = not d["live"] and (bool(d.get("stale", False)) or ((now - ts) > STALE_SEC if ts else True))
+        # Always show age for non-live readings (ntfy / shortcut / offline history)
+        last_seen = "" if d["live"] else (fmt_ago(ts, now) if ts else "")
+        result.append({
+            "key": d["key"],
+            "name": d["name"],
+            "icon": d["icon"],
+            "percentage": d["percentage"],
+            "charging": d["charging"],
+            "offline": is_offline,
+            "lastSeen": last_seen,
+            "source": d["source"],
+        })
+
+    if changed:
+        write_cache(cache)
+
+    lockf.close()
+    print(json.dumps({"devices": result}))
+
+
+if __name__ == "__main__":
+    main()

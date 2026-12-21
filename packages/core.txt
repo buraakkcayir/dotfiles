@@ -1,0 +1,45 @@
+# Core Package List (Arch / CachyOS)
+# Official repositories (pacman)
+hyprland
+uwsm
+hyprpolkitagent
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+ghostty
+dolphin
+zsh
+fastfetch
+btop
+cava
+qt5ct
+qt6ct
+adw-gtk-theme
+breeze-gtk
+breeze-icons
+inotify-tools
+wl-clipboard
+libnotify
+imagemagick
+jq
+python
+
+# Default Desktop Apps
+loupe
+celluloid
+papers
+file-roller
+gnome-calculator
+gnome-text-editor
+gparted
+
+# Fonts & Cursor
+ttf-jetbrains-mono-nerd
+
+# AUR / CachyOS (install via paru or yay; verify current package names)
+# dms-shell-bin (DankMaterialShell / dux shell)
+# quickshell-git
+# matugen-bin
+# awww-git
+# bibata-cursor-theme
+# zsh-theme-powerlevel10k
+# wofi

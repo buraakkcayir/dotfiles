@@ -1,0 +1,93 @@
+// Soft monochrome accent palette (low contrast, single hue).
+// Pastel accent keys with light pastel values.
+// Dynamic colors are injected at runtime by scripts/ff-accent.
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "source": "CachyOS",
+        "padding": {
+            "top": 1,
+            "right": 3
+        },
+        "color": {
+            "1": "38;2;0;216;168",
+            "2": "38;2;54;180;255"
+        }
+    },
+    "display": {
+        "separator": "  ",
+        "color": {
+            "keys": "38;2;119;154;224",
+            "title": "1;38;2;171;193;236",
+            "output": "38;2;203;216;243"
+        }
+    },
+    "modules": [
+        "title",
+        "separator",
+        {
+            "type": "os",
+            "key": "󰻀  OS",
+            "format": "{pretty-name}"
+        },
+        {
+            "type": "kernel",
+            "key": "󰒋  Kernel",
+            "format": "{release}"
+        },
+        {
+            "type": "wm",
+            "key": "󰖯  WM",
+            "format": "{pretty-name}"
+        },
+        {
+            "type": "shell",
+            "key": "󱆃  Shell",
+            "format": "{pretty-name}"
+        },
+        {
+            "type": "terminal",
+            "key": "󰆍  Terminal",
+            "format": "{pretty-name}"
+        },
+        "break",
+        {
+            "type": "cpu",
+            "key": "󰻠  CPU",
+            "format": "{name}"
+        },
+        {
+            "type": "gpu",
+            "key": "󰢮  GPU",
+            "format": "{name}"
+        },
+        {
+            "type": "memory",
+            "key": "󰍛  Memory",
+            "format": "{used} / {total} ({percentage})"
+        },
+        {
+            "type": "disk",
+            "key": "󰋊  Disk",
+            "format": "{size-used} / {size-total} ({size-percentage})"
+        },
+        {
+            "type": "uptime",
+            "key": "󰅐  Uptime",
+            "format": "{days}d {hours}h {minutes}m"
+        },
+        "break",
+        {
+            "type": "packages",
+            "key": "󰏖  Packages",
+            "format": "{all}"
+        }
+        "
+        },
+        "break",
+        {
+            "type": "custom",
+            "format": "  \u001b[38;2;119;154;224m●\u001b[0m  \u001b[38;2;171;193;236m●\u001b[0m  \u001b[38;2;182;200;238m●\u001b[0m  \u001b[38;2;203;216;243m●\u001b[0m  \u001b[38;2;213;224;245m●\u001b[0m  \u001b[38;2;224;232;248m●\u001b[0m  \u001b[38;2;213;224;245m●\u001b[0m  \u001b[38;2;203;216;243m●\u001b[0m"
+        }
+    ]
+}

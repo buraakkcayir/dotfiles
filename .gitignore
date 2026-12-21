@@ -1,0 +1,23 @@
+# Secrets & personal state
+*.key
+*.pem
+*.env
+.env*
+credentials*
+secrets*
+plugin_settings.json
+monitors.json
+*.bak
+*.backup*
+*~
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.vscode/
+
+# Large binary caches
+*.cache
+*.log

@@ -1,0 +1,16 @@
+# UWSM: Hyprland session-specific environment variables (shell syntax)
+export HYPRCURSOR_THEME=Bibata-Modern-Classic
+export HYPRCURSOR_SIZE=24
+export XCURSOR_THEME=Bibata-Modern-Classic
+export XCURSOR_SIZE=24
+export QT_CURSOR_SIZE=24
+
+# Use qt6ct for Qt theming
+export QT_QPA_PLATFORMTHEME=qt6ct
+
+# Drive display on AMD iGPU, keep NVIDIA for PRIME offload
+export AQ_DRM_DEVICES=/dev/dri/card2:/dev/dri/card1
+
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+
+export TERMINAL=konsole

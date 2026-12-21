@@ -1,0 +1,63 @@
+#!/bin/sh
+# ff-accent — KDE accent rengini kdeglobals'tan okur, "accent soft" ton
+# into a soft monochrome palette and runs fastfetch with a dynamic config.
+# Logo colors (CachyOS) pass through from the template; accent only colors text.
+#
+#
+# .zshrc'de: alias fastfetch="ff-accent"
+# Reads the current accent color on every invocation;
+# re-run after changing wallpapers.
+
+KG="${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals"
+TPL="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/examples/5-accent-dynamic.jsonc"
+
+# Prefer [General] AccentColor, then LastUsedCustomAccentColor,
+# falling back to 2E63CF.
+line=$(grep -m1 '^AccentColor=' "$KG")
+[ -z "$line" ] && line=$(grep -m1 '^LastUsedCustomAccentColor=' "$KG")
+if [ -n "$line" ]; then
+    rgb=${line#*=}
+    r=${rgb%%,*}
+    rest=${rgb#*,}
+    g=${rest%%,*}
+    b=${rest#*,}
+else
+    r=46; g=99; b=207
+fi
+
+# Blend with white (rounded integer): w=0 -> color, w=100 -> pure white
+mix() { echo $(( ($1 * (100 - $2) + 255 * $2 + 50) / 100 )); }
+
+r35=$(mix "$r" 35); g35=$(mix "$g" 35); b35=$(mix "$b" 35)
+r60=$(mix "$r" 60); g60=$(mix "$g" 60); b60=$(mix "$b" 60)
+r65=$(mix "$r" 65); g65=$(mix "$g" 65); b65=$(mix "$b" 65)
+r75=$(mix "$r" 75); g75=$(mix "$g" 75); b75=$(mix "$b" 75)
+r80=$(mix "$r" 80); g80=$(mix "$g" 80); b80=$(mix "$b" 80)
+r85=$(mix "$r" 85); g85=$(mix "$g" 85); b85=$(mix "$b" 85)
+
+out="${XDG_CACHE_HOME:-$HOME/.cache}/fastfetch/ff-accent.jsonc"
+mkdir -p "$(dirname "$out")"
+
+sed \
+    -e "s/@KEYS@/38;2;$r35;$g35;$b35/" \
+    -e "s/@TITLE@/1;38;2;$r60;$g60;$b60/" \
+    -e "s/@OUTPUT@/38;2;$r75;$g75;$b75/" \
+    -e "s/@G1@/38;2;$r35;$g35;$b35/" \
+    -e "s/@G2@/38;2;$r60;$g60;$b60/" \
+    -e "s/@G3@/38;2;$r65;$g65;$b65/" \
+    -e "s/@G4@/38;2;$r75;$g75;$b75/" \
+    -e "s/@G5@/38;2;$r80;$g80;$b80/" \
+    -e "s/@G6@/38;2;$r85;$g85;$b85/" \
+    -e "s/@G7@/38;2;$r80;$g80;$b80/" \
+    -e "s/@G8@/38;2;$r75;$g75;$b75/" \
+    "$TPL" > "$out"
+
+# If the user passed their own config (-c / --config),
+# forward arguments directly without injecting a dynamic config.
+for a in "$@"; do
+    case "$a" in
+        -c|--config) exec fastfetch "$@" ;;
+    esac
+done
+
+exec fastfetch -c "$out" "$@"

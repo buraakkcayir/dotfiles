@@ -1,0 +1,19 @@
+# cava-accent-sync tarafindan uretildi (accent: 114,170,228).
+# Renkler accent color'dan gelir; elle renk degisikligi ezilir.
+[general]
+bar_width = 2
+bar_spacing = 2
+mode = normal
+framerate = 60
+
+[smoothing]
+noise_reduction = 85
+gravity = 10
+
+[color]
+foreground = white
+gradient = 1
+gradient_count = 3
+gradient_color_1 = '#ddebf8'
+gradient_color_2 = '#72aae4'
+gradient_color_3 = '#3283d8'

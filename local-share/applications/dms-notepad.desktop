@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=DMS Notepad
+GenericName=Text Editor
+Comment=Open text files in DMS Notepad
+Exec=dms ipc call notepad openFile %f
+Icon=accessories-text-editor
+Terminal=false
+Type=Application
+MimeType=text/plain;text/markdown;text/x-lua;text/x-python;text/x-shellscript;application/json;application/xml;text/css;text/html;text/yaml;application/toml;text/csv;text/x-csrc;text/x-c++src;application/javascript;
+Categories=Utility;TextEditor;
+NoDisplay=false

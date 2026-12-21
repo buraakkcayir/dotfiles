@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# Prevent duplicate watcher instances
+LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/librepods-watch.lock"
+exec 9>"$LOCK_FILE"
+flock -n 9 || exit 0
+
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/AirPodsTrayApp/AirPodsTrayApp.conf"
+
+is_airpods_connected() {
+    local want objs dev alias conn
+    want=$(grep -E '^deviceName=' "$CONF" 2>/dev/null | head -1 | cut -d= -f2-)
+    objs=$(dbus-send --system --print-reply --dest=org.bluez / \
+        org.freedesktop.DBus.ObjectManager.GetManagedObjects 2>/dev/null) || return 1
+    while read -r dev; do
+        [[ -z "$dev" ]] && continue
+        alias=$(dbus-send --system --print-reply=literal --dest=org.bluez "$dev" \
+            org.freedesktop.DBus.Properties.Get \
+            string:org.bluez.Device1 string:Alias 2>/dev/null \
+            | tail -1 | sed -E 's/^[[:space:]]*variant[[:space:]]+string[[:space:]]+//')
+        if { [[ -n "$want" ]] && [[ "$alias" == "$want" ]]; } || [[ "$alias" == *AirPod* ]]; then
+            conn=$(dbus-send --system --print-reply=literal --dest=org.bluez "$dev" \
+                org.freedesktop.DBus.Properties.Get \
+                string:org.bluez.Device1 string:Connected 2>/dev/null \
+                | tail -1 | awk '{print $NF}')
+            [[ "$conn" == "true" ]] && return 0
+        fi
+    done < <(grep -oE '/org/bluez/hci[0-9]+/dev_[0-9A-F_]+"' <<<"$objs" \
+        | tr -d '"' | grep -vE '/(sep|fd)[0-9]' | sort -u)
+    return 1
+}
+
+sync_librepods() {
+    if is_airpods_connected; then
+        if ! pgrep -x librepods >/dev/null 2>&1; then
+            librepods --hide >/dev/null 2>&1 &
+            disown
+        fi
+    else
+        if pgrep -x librepods >/dev/null 2>&1; then
+            pkill -x librepods >/dev/null 2>&1 || true
+        fi
+    fi
+}
+
+# Initial check on startup
+sync_librepods
+
+# React immediately to BlueZ Device1 Connected changes (zero polling)
+saw_connected=0
+dbus-monitor --system "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',arg0='org.bluez.Device1'" 2>/dev/null | while IFS= read -r line; do
+    if [[ "$line" == *'string "Connected"'* ]]; then
+        saw_connected=1
+    elif (( saw_connected )) && [[ "$line" == *'boolean true'* || "$line" == *'boolean false'* ]]; then
+        saw_connected=0
+        sync_librepods
+    elif (( saw_connected )) && [[ "$line" == *'dict entry('* ]]; then
+        saw_connected=0
+    fi
+done

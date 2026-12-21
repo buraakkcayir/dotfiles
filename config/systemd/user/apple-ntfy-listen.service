@@ -1,0 +1,14 @@
+[Unit]
+Description=ntfy.sh Battery Listener (iPhone, Apple Watch, Nothing Phone 1)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-%h/.config/apple-ntfy.env
+ExecStart=/usr/bin/python3 %h/.local/bin/apple-ntfy-listen
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

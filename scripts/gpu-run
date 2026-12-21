@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# gpu-run: Launch an app or game on the NVIDIA dGPU via PRIME offload.
+# ==============================================================================
+
+if [ "$#" -eq 0 ]; then
+    echo "Usage: gpu-run <command> [args...]" >&2
+    exit 64
+fi
+
+# Export PRIME Render Offload environment variables
+unset VK_DRIVER_FILES VK_ICD_FILENAMES
+export __NV_PRIME_RENDER_OFFLOAD=1
+export __VK_LAYER_NV_optimus=NVIDIA_only
+export __GLX_VENDOR_LIBRARY_NAME=nvidia
+
+# Route EGL library to NVIDIA
+if [ -r /usr/share/glvnd/egl_vendor.d/10_nvidia.json ]; then
+    export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
+fi
+
+exec "$@"

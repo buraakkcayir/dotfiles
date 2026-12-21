@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+img=$(mktemp --suffix=.png)
+trap 'rm -f "$img"' EXIT
+
+if ! dms screenshot --stdout --no-file --no-clipboard --no-notify --no-confirm > "$img" 2>/dev/null; then
+    exit 0
+fi
+
+[ -s "$img" ] || exit 0
+
+text=$(tesseract "$img" stdout -l eng+tur 2>/dev/null | sed -e 's/[[:space:]]*$//' | awk 'NF{p=1} p')
+
+if [ -n "$text" ]; then
+    printf '%s' "$text" | wl-copy
+    preview=$(printf '%s' "$text" | tr '\n' ' ' | cut -c1-120)
+    notify-send -a "OCR" "Copied to clipboard" "$preview"
+else
+    notify-send -a "OCR" "No text detected"
+fi

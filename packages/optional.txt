@@ -1,0 +1,41 @@
+# Optional Tools & Recommendations
+# Pick whichever ones fit your workflow.
+
+# Backup / Alternative Core Apps
+alacritty
+imv
+mpv
+kate
+
+# Browser & Desktop Apps
+zen-browser-bin
+spotify
+kdeconnect
+
+# AirPods / Apple Ecosystem Battery Bridge (optional)
+# librepods
+# libimobiledevice   # ideviceinfo for USB iPhone battery
+# android-tools      # adb for USB Android battery
+# (copy config/apple-ntfy.env.example -> ~/.config/apple-ntfy.env for ntfy listener)
+
+# Screenshot & OCR
+tesseract
+tesseract-data-eng
+tesseract-data-tur
+
+# Gaming & Performance (especially hybrid GPU / NVIDIA laptops)
+gamemode
+lib32-gamemode
+mangohud
+nvidia-prime
+
+# System Maintenance & Updates
+topgrade
+
+# CLI Productivity
+fzf
+ripgrep
+fd
+bat
+eza
+micro

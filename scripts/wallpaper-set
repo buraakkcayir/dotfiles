@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Animated wallpaper (awww) + DMS + Matugen system-wide dynamic theming
+set -euo pipefail
+
+IMG="${1:-}"
+if [ -z "$IMG" ] || [ ! -f "$IMG" ]; then
+    echo "Usage: wallpaper-set <image_path>" >&2
+    exit 1
+fi
+
+if ! pgrep -x awww-daemon >/dev/null 2>&1; then
+    uwsm app -- awww-daemon >/dev/null 2>&1 &
+    sleep 0.4
+fi
+
+awww img "$IMG" \
+    --transition-type grow \
+    --transition-pos top-right \
+    --transition-duration 1.2 \
+    --transition-fps 144
+
+mkdir -p "$HOME/.cache"
+printf '%s\n' "$IMG" > "$HOME/.cache/current_wallpaper"
+
+# Sync DMS wallpaper & dynamic palette
+if pgrep -x dms >/dev/null 2>&1; then
+    dms ipc call wallpaper set "$IMG" >/dev/null 2>&1 || true
+fi
+
+# Update Hyprland, Konsole, KDE/Qt, GTK3/4, and Quickshell templates via Matugen
+matugen image "$IMG" -m dark --source-color-index 0 >/dev/null 2>&1 || true
+
+hyprctl reload >/dev/null 2>&1 || true
+
+if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
+    plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
+    plasma-apply-colorscheme MatugenDark >/dev/null 2>&1 || true
+    matugen image "$IMG" -m dark --source-color-index 0 -t gtk3 -t gtk4 >/dev/null 2>&1 || true
+fi
+
