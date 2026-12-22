@@ -220,28 +220,6 @@ See [`packages/optional.txt`](packages/optional.txt) for the full list. Highligh
 
 ---
 
-## 🔒 Privacy & Excluded Files
-
-Intentionally **not** included in this repository:
-- Private `ntfy.sh` topic names (moved to `APPLE_NTFY_TOPIC` via `~/.config/apple-ntfy.env`)
-- SSH/GPG keys, API tokens, `.env` files, and browser profiles
-- `dms/plugin_settings.json`, `dms/monitors.json`, and `*.bak` backups
-- `.zsh_history`, `.bash_history`, `.gitconfig`
-- Personal VPN / DPI / AirDrop / hardware-specific aliases (`home/.zshrc` is sanitized)
-- `localip` module in `fastfetch` (removed to prevent leaking LAN IPs in screenshots)
-
----
-
-## 🙏 Inspiration
-
-Structure and README layout inspired by:
-- [end-4/dots-hyprland](https://github.com/end-4/dots-hyprland)
-- [prasanthrangan/hyprdots (HyDE)](https://github.com/prasanthrangan/hyprdots)
-- [gh0stzk/dotfiles](https://github.com/gh0stzk/dotfiles)
-- [JaKooLit/Hyprland-Dots](https://github.com/JaKooLit/Hyprland-Dots)
-
----
-
 ## 📜 License
 
 Licensed under the [MIT License](LICENSE).
