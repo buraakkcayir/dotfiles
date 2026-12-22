@@ -66,8 +66,6 @@
   <img src="assets/screenshots/process-list.jpg" width="85%" alt="DMS Process List" />
 </div>
 
-<sub>Sensitive details (LAN IP, location, profile photo, and Wi-Fi SSID) have been blurred out in the showcase screenshots.</sub>
-
 ---
 
 ## 🧩 Components
