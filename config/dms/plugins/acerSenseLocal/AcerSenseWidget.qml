@@ -1729,7 +1729,7 @@ PluginComponent {
                         SegSelector {
                             width: parent.width
                             visible: panel.pendingGpu === "" && root.gpuSwitchingTo === ""
-                            labels: ["Hybrid", "Integrated", "NVIDIA"]
+                            labels: ["Hybrid", "iGPU", "dGPU"]
                             current: ["hybrid", "integrated", "nvidia"].indexOf(root.gpuData.gpuMode)
                             onPicked: i => {
                                 const m = ["hybrid", "integrated", "nvidia"][i];
