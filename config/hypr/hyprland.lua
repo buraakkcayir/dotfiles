@@ -118,6 +118,7 @@ hl.config({
         swallow_regex = "^(nautilus|nemo|thunar|dolphin|btrfs-assistant.)$",
         focus_on_activate = true,
         on_focus_under_fullscreen = 1,
+        allow_session_lock_restore = true,
         vrr = 0,
         key_press_enables_dpms = true,
         mouse_move_enables_dpms = true,
