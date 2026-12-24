@@ -84,6 +84,7 @@ CONFIG_DIRS=(
   btop
   cava
   fastfetch
+  fontconfig
   ghostty
   gtk-3.0
   gtk-4.0
@@ -102,8 +103,13 @@ for f in settings.json plugins.lock.json update-registry-plugins.sh; do
   link_item "$REPO_DIR/config/dms/$f" "$HOME/.config/dms/$f"
 done
 
+# DMS local plugins
+for p in acerSenseLocal dropShelf; do
+  link_item "$REPO_DIR/config/dms/plugins/$p" "$HOME/.config/dms/plugins/$p"
+done
+
 # Single config files
-for f in gamemode.ini mimeapps.list topgrade.toml; do
+for f in gamemode.ini kservicemenurc mimeapps.list topgrade.toml; do
   link_item "$REPO_DIR/config/$f" "$HOME/.config/$f"
 done
 
@@ -111,9 +117,11 @@ done
 for f in com.mitchellh.ghostty.desktop dms-notepad.desktop; do
   link_item "$REPO_DIR/local-share/applications/$f" "$HOME/.local/share/applications/$f"
 done
-link_item "$REPO_DIR/local-share/kio/servicemenus/com.mitchellh.ghostty.desktop" "$HOME/.local/share/kio/servicemenus/com.mitchellh.ghostty.desktop"
+for f in com.mitchellh.ghostty.desktop share.desktop; do
+  link_item "$REPO_DIR/local-share/kio/servicemenus/$f" "$HOME/.local/share/kio/servicemenus/$f"
+done
 
-# DMS QML overrides (only the 8 customized files)
+# DMS QML overrides
 if [ "$INSTALL_DMS_OVERRIDES" -eq 1 ] && [ -d "$REPO_DIR/local-share/dms-shell-override" ]; then
   while IFS= read -r -d '' src; do
     rel="${src#$REPO_DIR/local-share/dms-shell-override/}"
@@ -153,6 +161,6 @@ else
   echo "Next steps:"
   echo "  1. Merge config/kdeglobals.snippet into ~/.config/kdeglobals under [General]."
   echo "  2. Review monitor, keyboard, and GPU settings in docs/SETUP_NOTES.md."
-  echo "  3. Add wallpapers to ~/Pictures/Wallpapers and press SUPER+Shift+B."
+  echo "  3. Add wallpapers to ~/Pictures/Wallpapers and press SUPER+B."
   echo "  4. Run 'hyprctl reload' (or log out and back in)."
 fi
