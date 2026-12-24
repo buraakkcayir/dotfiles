@@ -41,25 +41,38 @@
 | :---: | :---: |
 | <img src="assets/screenshots/terminal.png" alt="Terminal" /> | <img src="assets/screenshots/theme-picker.png" alt="Theme Picker" /> |
 
-| Dolphin (Popup Blur) | Screenshot Annotate Mode (10 Vibrant Colors) |
+| Dolphin (Cleaned Menu & Dark Contrast) | Workspace Overview (`Super + X`, Active Only) |
 | :---: | :---: |
-| <img src="assets/screenshots/dolphin.png" alt="Dolphin" /> | <img src="assets/screenshots/annotate.png" alt="Annotate Mode" /> |
+| <img src="assets/screenshots/dolphin.png" alt="Dolphin" /> | <img src="assets/screenshots/overview.png" alt="Workspace Overview" /> |
 
-| DMS Control Center (AirPods Live Battery) | Battery & Connected Devices (Canvas Icons) |
+| Drop Shelf (`Super + U`, Drag & Drop) | Keybinds Cheatsheet (`Super + K`) |
+| :---: | :---: |
+| <img src="assets/screenshots/drop-shelf.png" alt="Drop Shelf" /> | <img src="assets/screenshots/keybinds.png" alt="Keybinds Cheatsheet" /> |
+
+| Acer Sense (Material 3 Single Page) | Acer Sense (Advanced: `iGPU` / `dGPU` / Sleep) |
+| :---: | :---: |
+| <img src="assets/screenshots/acer-sense.png" alt="Acer Sense" /> | <img src="assets/screenshots/acer-sense-advanced.png" alt="Acer Sense Advanced" /> |
+
+| DMS Control Center | Battery & Connected Devices (Canvas Icons) |
 | :---: | :---: |
 | <img src="assets/screenshots/control-center.png" alt="Control Center" /> | <img src="assets/screenshots/battery.png" alt="Battery" /> |
 
-| DMS Spotlight Launcher | DMS Dashboard & Calendar |
+| DMS Spotlight Launcher | Screenshot Annotate Mode (10 Vibrant Colors) |
 | :---: | :---: |
-| <img src="assets/screenshots/launcher.png" alt="Launcher" /> | <img src="assets/screenshots/dashboard.png" alt="Dashboard" /> |
+| <img src="assets/screenshots/launcher.png" alt="Launcher" /> | <img src="assets/screenshots/annotate.png" alt="Annotate Mode" /> |
 
-| DMS Media Player | DMS Weather Forecast |
+| DMS Dashboard & Calendar | DMS Media Player |
 | :---: | :---: |
-| <img src="assets/screenshots/media.png" alt="Media Player" /> | <img src="assets/screenshots/weather.png" alt="Weather" /> |
+| <img src="assets/screenshots/dashboard.png" alt="Dashboard" /> | <img src="assets/screenshots/media.png" alt="Media Player" /> |
 
-| Lockscreen | Music Player (Synced Lyrics View) |
+| DMS Weather Forecast | Music Player (Synced Lyrics View) |
 | :---: | :---: |
-| <img src="assets/screenshots/lockscreen.png" alt="Lockscreen" /> | <img src="assets/screenshots/music-app.png" alt="Music App" /> |
+| <img src="assets/screenshots/weather.png" alt="Weather" /> | <img src="assets/screenshots/music-app.png" alt="Music App" /> |
+
+<div align="center">
+  <b>Lockscreen</b><br />
+  <img src="assets/screenshots/lockscreen.png" width="90%" alt="Lockscreen" />
+</div>
 
 <div align="center">
   <b>DMS System Monitor / Process List (<code>Super + Esc</code>)</b><br />
