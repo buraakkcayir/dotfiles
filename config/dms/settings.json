@@ -63,7 +63,7 @@
         },
         "clipboard",
         {
-          "id": "acerSensePro",
+          "id": "acerSenseLocal",
           "enabled": true
         },
         {
@@ -607,7 +607,7 @@
         ],
         "syncPositionAcrossScreens": true,
         "style": "expressive",
-        "profileVisibility": "never",
+        "profileVisibility": "always",
         "passwordVisibility": "always"
       },
       "name": "Password"
@@ -711,7 +711,7 @@
         ],
         "syncPositionAcrossScreens": true,
         "style": "expressive",
-        "profileVisibility": "never",
+        "profileVisibility": "always",
         "passwordVisibility": "always"
       },
       "name": "Password"
@@ -1110,7 +1110,7 @@
   "lockScreenBlurStrength": 70,
   "lockScreenScrimOpacity": 30,
   "audioShowStreamDevices": false,
-  "soundLogin": true,
+  "soundLogin": false,
   "acProfileName": "1",
   "audioVisualizerEnabled": true,
   "scrollTitleEnabled": true,
@@ -1131,5 +1131,14 @@
       "bypassDnd": false,
       "conditions": []
     }
-  ]
+  ],
+  "wellbeingEnabled": true,
+  "notepadShowLineNumbers": true,
+  "notepadAutoSave": false,
+  "notepadTransparencyOverride": -1,
+  "notepadUseCompositorGap": false,
+  "notepadUseMonospace": true,
+  "greeterAutoLogin": true,
+  "keybindsModifierStyle": "windows",
+  "keybindsFloatingWindow": true
 }

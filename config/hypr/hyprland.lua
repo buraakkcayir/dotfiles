@@ -23,7 +23,7 @@ local function uapp(cmd) return "uwsm app -- " .. cmd end
 local terminal    = uapp("ghostty")
 local fileManager = uapp("dolphin")
 local browser     = uapp("zen-browser")
-local music       = uapp("spotify") -- example music app (swap for your own)
+local music       = uapp("gtk-launch appimage-ytm-rs")
 local launcher    = "dms ipc call spotlight toggle"
 local lockCmd     = "dms ipc call lock lock"
 
@@ -38,14 +38,15 @@ hl.monitor({ output = "",      mode = "preferred",     position = "auto", scale 
 -------------------
 hl.on("hyprland.start", function()
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
-    -- DMS (started automatically via dms.service user unit on graphical-session.target)
-    -- Animated wallpaper daemon
+    -- DMS (dms.service systemd user unit olarak graphical-session.target ile otomatik başlar)
+    -- Efektli duvar kağıdı motoru
     hl.exec_cmd(uapp("awww-daemon"))
     hl.exec_cmd([[bash -c 'sleep 0.6; wp=$(cat ~/.cache/current_wallpaper 2>/dev/null || echo /usr/share/wallpapers/walls-catppuccin-mocha-master/river-city.jpg); command -v awww >/dev/null && awww img "$wp" --transition-type none']])
     hl.exec_cmd(uapp("/usr/lib/hyprpolkitagent/hyprpolkitagent"))
+    hl.exec_cmd(uapp("wl-clip-persist --clipboard regular"))
     hl.exec_cmd("hyprpm reload")
-    -- hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/librepods-watch") -- optional (AirPods helper)
-    -- hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/airpods-game-watch") -- optional (AirPods helper)
+    hl.exec_cmd("/home/burak/.local/bin/librepods-watch")
+    hl.exec_cmd("/home/burak/.local/bin/airpods-game-watch")
     hl.exec_cmd([[bash -c 'sleep 5; pkill -x kdeconnectd; sleep 0.5; exec uwsm app -- /usr/bin/kdeconnectd']])
     -- Idle
 end)
@@ -220,26 +221,28 @@ bind(mainMod .. " + T",      function() return hl.dsp.exec_cmd(terminal) end)
 bind(mainMod .. " + E",      function() return hl.dsp.exec_cmd(fileManager) end)
 bind(mainMod .. " + W",      function() return hl.dsp.exec_cmd(browser) end)
 bind(mainMod .. " + SHIFT + W", function() return hl.dsp.exec_cmd(browser .. " --private-window") end)
+bind(mainMod .. " + H",      function() return hl.dsp.exec_cmd(uapp("helium-browser")) end)
 bind(mainMod .. " + M",      function() return hl.dsp.exec_cmd(music) end)
 -- bind(mainMod .. " + SPACE",  function() return hl.dsp.exec_cmd(launcher) end)
 bind(mainMod .. " + Super_L", function() return hl.dsp.exec_cmd(launcher) end, { release = true })
 bind(mainMod .. " + V",      function() return hl.dsp.exec_cmd("dms ipc call clipboard toggle") end)
+bind(mainMod .. " + period", function() return hl.dsp.exec_cmd([[dms ipc call spotlight toggleQuery ":e "]]) end)
 -- bind(mainMod .. " + I",      function() return hl.dsp.exec_cmd("dms ipc call settings toggle") end)
--- bind(mainMod .. " + SHIFT + I", function() return hl.dsp.exec_cmd(uapp(os.getenv("HOME") .. "/.local/bin/hyprconf")) end)
+-- bind(mainMod .. " + SHIFT + I", function() return hl.dsp.exec_cmd(uapp("/home/burak/.local/bin/hyprconf")) end)
 bind(mainMod .. " + ESCAPE", function() return hl.dsp.exec_cmd("dms ipc call processlist toggle") end)
 bind("CTRL + SHIFT + ESCAPE", function() return hl.dsp.exec_cmd(uapp("ghostty -e btop")) end)
 bind(mainMod .. " + CTRL + ESCAPE", function() return hl.dsp.exec_cmd("hyprctl kill") end)
 bind(mainMod .. " + SHIFT + Q", function() return hl.dsp.exec_cmd("hyprctl kill") end)
 bind(mainMod .. " + L",      function() return hl.dsp.exec_cmd(lockCmd) end)
-bind(mainMod .. " + SHIFT + B", function() return hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/wallpaper-picker") end)
+bind(mainMod .. " + B",         function() return hl.dsp.exec_cmd("/home/burak/.local/bin/wallpaper-picker") end)
 -- bind(mainMod .. " + SHIFT + M", function() return hl.dsp.exec_cmd("uwsm stop") end)
 
--- Screenshots (DMS native: file + clipboard)
-bind("Print",                   function() return hl.dsp.exec_cmd("dms screenshot --hud off --annotate --no-notify -d " .. os.getenv("HOME") .. "/Pictures/Screenshots") end)
--- bind(mainMod .. " + SHIFT + S", function() return hl.dsp.exec_cmd("dms screenshot --no-notify -d " .. os.getenv("HOME") .. "/Pictures/Screenshots") end)
-bind("SHIFT + Print",           function() return hl.dsp.exec_cmd("dms screenshot full --no-notify -d " .. os.getenv("HOME") .. "/Pictures/Screenshots") end)
-bind(mainMod .. " + Print",     function() return hl.dsp.exec_cmd("dms screenshot window --no-notify -d " .. os.getenv("HOME") .. "/Pictures/Screenshots") end)
-bind(mainMod .. " + SHIFT + Print", function() return hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/ocr-capture") end)
+-- Screenshots (DMS native: dosya + pano)
+bind("Print",                   function() return hl.dsp.exec_cmd("dms screenshot --hud off --annotate --no-notify -d /home/burak/Pictures/Screenshots") end)
+-- bind(mainMod .. " + SHIFT + S", function() return hl.dsp.exec_cmd("dms screenshot --no-notify -d /home/burak/Pictures/Screenshots") end)
+bind("SHIFT + Print",           function() return hl.dsp.exec_cmd("dms screenshot full --no-notify -d /home/burak/Pictures/Screenshots") end)
+bind(mainMod .. " + Print",     function() return hl.dsp.exec_cmd("dms screenshot window --no-notify -d /home/burak/Pictures/Screenshots") end)
+bind(mainMod .. " + SHIFT + Print", function() return hl.dsp.exec_cmd("/home/burak/.local/bin/ocr-capture") end)
 bind(mainMod .. " + R",             function() return hl.dsp.exec_cmd("dms ipc call quickCapture toggle") end)
 
 -- Windows
@@ -257,10 +260,42 @@ bind("ALT + F4",                function() return close_or_power_menu end)
 -- bind(mainMod .. " + SHIFT + V", function() return hl.dsp.window.float({ action = "toggle" }) end)
 bind(mainMod .. " + F",         function() return hl.dsp.window.fullscreen({ action = "toggle" }) end)
 bind(mainMod .. " + A",         function() return hl.dsp.window.float({ action = "toggle" }) end)
-bind(mainMod .. " + SHIFT + A", function() return hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }) end)
-bind(mainMod .. " + ALT + A",   function() return hl.dsp.exec_cmd("dms ipc call annotate toggle") end)
-bind(mainMod .. " + Y",         function() return hl.dsp.window.pin() end)
-bind(mainMod .. " + J",         function() return hl.dsp.layout("togglesplit") end)
+bind(mainMod .. " + C", function()
+    return function()
+        local win = hl.get_active_window()
+        if not win then return end
+        if win.floating then
+            hl.dispatch(hl.dsp.window.center())
+        else
+            hl.dispatch(hl.dsp.window.pseudo())
+        end
+    end
+end)
+bind(mainMod .. " + G",         function() return hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }) end)
+bind(mainMod .. " + D",         function() return hl.dsp.exec_cmd("dms ipc call annotate toggle") end)
+bind(mainMod .. " + P",         function() return hl.dsp.window.pin() end)
+bind(mainMod .. " + O",         function() return hl.dsp.exec_cmd("dms ipc call powerprofile cycle") end)
+bind(mainMod .. " + X",         function() return hl.dsp.exec_cmd("dms ipc call hypr toggleOverview") end)
+bind(mainMod .. " + U",         function() return hl.dsp.exec_cmd("dms ipc call dropShelf toggle") end)
+bind(mainMod .. " + K",         function() return hl.dsp.exec_cmd("dms ipc call keybinds toggleWithPath hyprland /home/burak/.config/hypr/dms-cheatsheet") end)
+bind(mainMod .. " + N",         function() return hl.dsp.exec_cmd("dms ipc call night toggle") end)
+bind(mainMod .. " + code:31",   function() return hl.dsp.exec_cmd("dms ipc call color-picker toggle") end)
+local current_layout = "dwindle"
+bind(mainMod .. " + S", function()
+    return function()
+        if current_layout == "master" then
+            hl.dispatch(hl.dsp.layout("orientationcycle left top right bottom"))
+        else
+            hl.dispatch(hl.dsp.layout("togglesplit"))
+        end
+    end
+end)
+bind(mainMod .. " + Y", function()
+    return function()
+        current_layout = (current_layout == "dwindle") and "master" or "dwindle"
+        hl.config({ general = { layout = current_layout } })
+    end
+end)
 -- bind(mainMod .. " + K",         function() return hl.dsp.group.toggle() end)
 -- bind(mainMod .. " + TAB",       function() return hl.dsp.group.next() end)
 bind(mainMod .. " + Z", function()
@@ -302,10 +337,10 @@ bind(mainMod .. " + BACKSPACE", function() return hl.dsp.workspace.toggle_specia
 --     return function() hl.config({ general = { gaps_in = 5, gaps_out = 10 } }) end
 -- end)
 
--- Focus / Monitors
+-- Focus / Window Move
 for _, d in ipairs({ "left", "right", "up", "down" }) do
     bind(mainMod .. " + " .. d, function() return hl.dsp.focus({ direction = d }) end)
-    bind(mainMod .. " + SHIFT + " .. d, function() return hl.dsp.window.move({ monitor = d }) end)
+    bind(mainMod .. " + SHIFT + " .. d, function() return hl.dsp.window.move({ direction = d }) end)
 end
 
 -- Dragging state: switching workspaces while holding Super + LMB brings the window along
@@ -428,8 +463,8 @@ bind("XF86AudioMute",         function() return hl.dsp.exec_cmd("dms ipc call au
 bind("XF86AudioMicMute",      function() return hl.dsp.exec_cmd("dms ipc call audio micmute") end,      { locked = true })
 bind("XF86MonBrightnessUp",   function() return hl.dsp.exec_cmd("dms ipc call screenDimmer stepUp") end, { locked = true, repeating = true })
 bind("XF86MonBrightnessDown", function() return hl.dsp.exec_cmd("dms ipc call screenDimmer stepDown") end, { locked = true, repeating = true })
-bind("SHIFT + XF86AudioRaiseVolume", function() return hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/razer-brightness.sh up") end,   { locked = true })
-bind("SHIFT + XF86AudioLowerVolume", function() return hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/razer-brightness.sh down") end, { locked = true })
+bind("SHIFT + XF86AudioRaiseVolume", function() return hl.dsp.exec_cmd("/home/burak/.local/bin/razer-brightness.sh up") end,   { locked = true })
+bind("SHIFT + XF86AudioLowerVolume", function() return hl.dsp.exec_cmd("/home/burak/.local/bin/razer-brightness.sh down") end, { locked = true })
 bind("XF86AudioPlay",  function() return hl.dsp.exec_cmd("playerctl play-pause") end, { locked = true })
 bind("XF86AudioPause", function() return hl.dsp.exec_cmd("playerctl play-pause") end, { locked = true })
 bind("XF86AudioNext",  function() return hl.dsp.exec_cmd("playerctl next") end, { locked = true })
@@ -482,21 +517,3 @@ require("dms.binds-user")
 require("dms.input")
 require("dms.layout")
 require("dms.animations")
-
--- Dynamic cursors plugin: shake cursor to enlarge (KDE-style), no tilt
-pcall(function()
-    hl.config({
-        plugin = {
-            dynamic_cursors = {
-                enabled = true,
-                mode = "tilt",
-                shake = {
-                    enabled = true,
-                },
-                hyprcursor = {
-                    nearest = 2,
-                },
-            },
-        },
-    })
-end)

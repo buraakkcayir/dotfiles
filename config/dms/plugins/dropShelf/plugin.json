@@ -1,0 +1,27 @@
+{
+  "id": "dropShelf",
+  "name": "Drop Shelf",
+  "description": "macOS Yoink/Dropover inspired top-center drag-and-drop file shelf",
+  "category": "utilities",
+  "version": "1.0.0",
+  "requires_dms": ">=2.0.0",
+  "author": "burak",
+  "icon": "move_to_inbox",
+  "type": "daemon",
+  "component": "./DropShelf.qml",
+  "capabilities": [
+    "ipc"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "distro": [
+    "any"
+  ],
+  "dependencies": [],
+  "permissions": [
+    "process",
+    "settings_read",
+    "settings_write"
+  ]
+}

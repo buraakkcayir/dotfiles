@@ -1,14 +1,10 @@
 {
   "lockfileVersion": 1,
   "plugins": {
-    "acerSensePro": {
-      "repo": "https://github.com/Dhruv1249/dms-acer-sense",
-      "commit": "58d16adee8774361b3dc2bc671e3688fd4a5e4aa"
-    },
     "bongoCat": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "bongoCat",
-      "commit": "beda168415a328b399c48d1ba2125af620d843ee"
+      "commit": "cbac590a0ade1fac239972e829de9dd1c5ad4fd7"
     },
     "calculator": {
       "repo": "https://github.com/rochacbruno/DankCalculator",
@@ -26,7 +22,7 @@
     "dankKDEConnect": {
       "repo": "https://github.com/duxlabs-dev/dux-plugins",
       "path": "DankKDEConnect",
-      "commit": "8721d2b15303006a670d24ea4f92d50bf601260c"
+      "commit": "6c492c222574ce56b044efac94eae397d6e773ff"
     },
     "emojiLauncher": {
       "repo": "https://github.com/devnullvoid/dms-emoji-launcher",
@@ -43,7 +39,7 @@
     "quickCapture": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "quickCapture",
-      "commit": "beda168415a328b399c48d1ba2125af620d843ee"
+      "commit": "cbac590a0ade1fac239972e829de9dd1c5ad4fd7"
     },
     "warpToggle": {
       "repo": "https://github.com/ahmed-mekky/dms-warp-toggle",

@@ -2,9 +2,17 @@
 
 `config/dms/plugins.lock.json` pins the installed registry plugins by repo and commit. Personal `plugin_settings.json` is intentionally **excluded**.
 
+## Local / Custom Plugins (tracked directly in `config/dms/plugins/`)
+
 | Plugin | Source | Description |
 | :--- | :--- | :--- |
-| `acerSensePro` | `Dhruv1249/dms-acer-sense` | Acer Nitro fan/performance control *(hardware-specific, optional)* |
+| `acerSenseLocal` | Local fork of `Dhruv1249/dms-acer-sense` | Acer Nitro AN515-46 thermal/fan/GPU control (Material 3 single-page UI, collapsible Advanced section, two-way `PowerProfileWatcher` sync, D3cold-safe reads, `Force sleep dGPU`, unsupported profile filtering) |
+| `dropShelf` | Local custom daemon plugin | macOS Yoink/Dropover-inspired top-center drag-and-drop file shelf (`Super + U`) with thumbnails, drag-out, `wl-copy` URI copy, and persistence |
+
+## Registry Plugins (`config/dms/plugins.lock.json`)
+
+| Plugin | Source | Description |
+| :--- | :--- | :--- |
 | `bongoCat` | `hthienloc/dms-plugins` | Animated Bongo Cat widget for the top bar |
 | `calculator` | `rochacbruno/DankCalculator` | Quick calculator plugin |
 | `cast` | `Conava/dux-plugins` | Screen casting plugin |
@@ -16,7 +24,11 @@
 | `quickCapture` | `hthienloc/dms-plugins` | Quick screenshot / capture tool |
 | `warpToggle` | `ahmed-mekky/dms-warp-toggle` | Cloudflare WARP quick toggle *(optional)* |
 
-> **Note:** `acerSensePro` and `warpToggle` are hardware/preference-specific. Disable or skip them on other machines if not needed.
+> **Note:** `acerSenseLocal` and `warpToggle` are hardware/preference-specific. Disable or skip them on other machines if not needed.
+> For `acerSenseLocal`'s `Force sleep dGPU` action, install its helper:
+> ```bash
+> sudo install -m 755 ~/.config/dms/plugins/acerSenseLocal/helper/acer-ctl /usr/local/bin/acer-ctl
+> ```
 >
 > To update registry plugins:
 > ```bash

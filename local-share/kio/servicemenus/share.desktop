@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Service
+MimeType=all/allfiles;
+Actions=sendBlip;
+
+[Desktop Action sendBlip]
+Name=Send via Blip
+Icon=net.blip.Blip
+Exec=blip %F

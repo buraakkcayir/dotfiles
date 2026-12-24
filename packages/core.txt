@@ -18,6 +18,7 @@ breeze-gtk
 breeze-icons
 inotify-tools
 wl-clipboard
+wl-clip-persist
 libnotify
 imagemagick
 jq
@@ -36,7 +37,10 @@ gparted
 ttf-jetbrains-mono-nerd
 
 # AUR / CachyOS (install via paru or yay; verify current package names)
+# ttf-google-sans-flex-variable
+# apple-sf-fonts
 # dms-shell-bin (DankMaterialShell / dux shell)
+# dux-greeter-bin (greetd Material 3 greeter)
 # quickshell-git
 # matugen-bin
 # awww-git

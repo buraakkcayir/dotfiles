@@ -1,0 +1,310 @@
+#!/bin/sh
+# Privileged helper for the Acer Sense Dux Shell plugin.
+# Root-owned, allowed via NOPASSWD.
+# All value validation happens strictly here via whitelists.
+set -eu
+export PATH="/usr/sbin:/usr/bin:/sbin:/bin"
+
+PROFILE_SYS=/sys/firmware/acpi/platform_profile
+
+NS=""
+for d in /sys/devices/platform/acer-wmi/nitro_sense \
+         /sys/devices/platform/acer-wmi/predator_sense \
+         /sys/module/linuwu_sense/drivers/platform:acer-wmi/acer-wmi/nitro_sense \
+         /sys/module/linuwu_sense/drivers/platform:acer-wmi/acer-wmi/predator_sense; do
+    if [ -d "$d" ]; then
+        NS="$d"
+        break
+    fi
+done
+
+RGB_DIR=""
+for d in /sys/devices/platform/acer-wmi/four_zoned_kb \
+         /sys/module/linuwu_sense/drivers/platform:acer-wmi/acer-wmi/four_zoned_kb; do
+    if [ -d "$d" ]; then
+        RGB_DIR="$d"
+        break
+    fi
+done
+
+need_ns() {
+    [ -n "$NS" ] || { echo "Error: linuwu-sense not found (nitro_sense/predator_sense sysfs node missing)" >&2; exit 1; }
+}
+
+need_rgb() {
+    [ -n "$RGB_DIR" ] || { echo "Error: four_zoned_kb sysfs node not found" >&2; exit 1; }
+}
+
+NL="
+"
+CR=$(printf '\r.')
+CR=${CR%.}
+
+no_newlines() {
+    for a in "$@"; do
+        case "$a" in
+            *"$NL"*|*"$CR"*)
+                echo "Error: newlines not allowed in arguments" >&2
+                exit 1
+                ;;
+        esac
+    done
+}
+
+safe_write() {
+    val="$1"
+    target="$2"
+    no_newlines "$val"
+    attempts=0
+    while [ "$attempts" -lt 3 ]; do
+        if printf '%s' "$val" > "$target" 2>/dev/null; then
+            return 0
+        fi
+        attempts=$((attempts + 1))
+        sleep 0.06
+    done
+    printf '%s' "$val" > "$target" 2>/dev/null || true
+}
+
+action="${1:-}"
+shift 2>/dev/null || true
+
+no_newlines "$action" "$@"
+
+case "$action" in
+    ping|check)
+        echo "ok"
+        exit 0
+        ;;
+    profile)
+        val="${1:-}"
+        case "$val" in
+            low-power|quiet|cool|balanced|balanced-performance|performance|turbo)
+                safe_write "$val" "$PROFILE_SYS" ;;
+            *) echo "Error: profile must be low-power|quiet|cool|balanced|balanced-performance|performance|turbo" >&2; exit 1 ;;
+        esac
+        ;;
+    fan)
+        need_ns
+        val="${1:-}"
+        no_newlines "$val"
+        case "$val" in
+            auto)  safe_write "0,0"     "$NS/fan_speed" ;;
+            max)   safe_write "100,100" "$NS/fan_speed" ;;
+            quiet) safe_write "40,40"   "$NS/fan_speed" ;;
+            [0-9]|[1-9][0-9]|100)
+                safe_write "$val,$val" "$NS/fan_speed"
+                ;;
+            [0-9],[0-9]|[0-9],[1-9][0-9]|[0-9],100|\
+            [1-9][0-9],[0-9]|[1-9][0-9],[1-9][0-9]|[1-9][0-9],100|\
+            100,[0-9]|100,[1-9][0-9]|100,100)
+                safe_write "$val" "$NS/fan_speed"
+                ;;
+            *)
+                echo "Error: fan value must be auto|quiet|max|<0-100>|<0-100,0-100>" >&2
+                exit 1
+                ;;
+        esac
+        ;;
+    battery-limit)
+        need_ns
+        val="${1:-}"
+        case "$val" in
+            on|1)  safe_write "1" "$NS/battery_limiter" ;;
+            off|0) safe_write "0" "$NS/battery_limiter" ;;
+            *) echo "Error: battery-limit must be on|off" >&2; exit 1 ;;
+        esac
+        ;;
+    battery-calibration)
+        need_ns
+        val="${1:-}"
+        case "$val" in
+            start|on|1) safe_write "1" "$NS/battery_calibration" ;;
+            stop|off|0) safe_write "0" "$NS/battery_calibration" ;;
+            *) echo "Error: battery-calibration must be start|stop" >&2; exit 1 ;;
+        esac
+        ;;
+    usb-charging)
+        need_ns
+        val="${1:-}"
+        case "$val" in
+            off|0)    safe_write "0"    "$NS/usb_charging" ;;
+            10|20|30) safe_write "$val" "$NS/usb_charging" ;;
+            *) echo "Error: usb-charging must be off|10|20|30" >&2; exit 1 ;;
+        esac
+        ;;
+    backlight-timeout)
+        need_ns
+        val="${1:-}"
+        case "$val" in
+            on|1)  safe_write "1" "$NS/backlight_timeout" ;;
+            off|0) safe_write "0" "$NS/backlight_timeout" ;;
+            *) echo "Error: backlight-timeout must be on|off" >&2; exit 1 ;;
+        esac
+        ;;
+    boot-sound)
+        need_ns
+        val="${1:-}"
+        case "$val" in
+            on|1)  safe_write "1" "$NS/boot_animation_sound" ;;
+            off|0) safe_write "0" "$NS/boot_animation_sound" ;;
+            *) echo "Error: boot-sound must be on|off" >&2; exit 1 ;;
+        esac
+        ;;
+    lcd-override)
+        need_ns
+        val="${1:-}"
+        case "$val" in
+            on|1)  safe_write "1" "$NS/lcd_override" ;;
+            off|0) safe_write "0" "$NS/lcd_override" ;;
+            *) echo "Error: lcd-override must be on|off" >&2; exit 1 ;;
+        esac
+        ;;
+    rgb-effect)
+        need_rgb
+        if [ "$#" -ge 7 ]; then
+            val="$1,$2,$3,$4,$5,$6,$7"
+        else
+            val="${1:-}"
+        fi
+        no_newlines "$val"
+        c255="([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])"
+        c100="([0-9]|[1-9][0-9]|100)"
+        pattern="^[0-7],[0-9],$c100,[0-2],$c255,$c255,$c255$"
+        if echo "$val" | grep -Eq "$pattern"; then
+            safe_write "$val" "$RGB_DIR/four_zone_mode"
+            # Mode 0 (Static): also write to per_zone_mode so Acer 4-zone hardware updates LEDs
+            case "$val" in
+                0,*)
+                    sleep 0.05
+                    bright=$(echo "$val" | cut -d',' -f3)
+                    r=$(echo "$val" | cut -d',' -f5)
+                    g=$(echo "$val" | cut -d',' -f6)
+                    b=$(echo "$val" | cut -d',' -f7)
+                    hex=$(printf '%02x%02x%02x' "$r" "$g" "$b")
+                    safe_write "$hex,$hex,$hex,$hex,$bright" "$RGB_DIR/per_zone_mode"
+                    ;;
+            esac
+        else
+            echo "Error: rgb-effect requires 'mode(0-7),speed(0-9),brightness(0-100),direction(0-2),r(0-255),g(0-255),b(0-255)'" >&2
+            exit 1
+        fi
+        ;;
+    rgb-zones)
+        need_rgb
+        if [ "$#" -ge 5 ]; then
+            val="$1,$2,$3,$4,$5"
+        else
+            val="${1:-}"
+        fi
+        no_newlines "$val"
+        c100="([0-9]|[1-9][0-9]|100)"
+        chex="[0-9a-fA-F]{6}"
+        pattern="^$chex,$chex,$chex,$chex,$c100$"
+        if echo "$val" | grep -Eq "$pattern"; then
+            safe_write "$val" "$RGB_DIR/per_zone_mode"
+        else
+            echo "Error: rgb-zones requires 'hex1,hex2,hex3,hex4,brightness(0-100)' (e.g. ff0000,00ff00,0000ff,ffffff,100)" >&2
+            exit 1
+        fi
+        ;;
+    gpu-sleep)
+        found_dev=0
+        for dev in /sys/bus/pci/devices/*; do
+            [ -r "$dev/vendor" ] && [ -r "$dev/class" ] || continue
+            if [ "$(cat "$dev/vendor" 2>/dev/null)" = "0x10de" ]; then
+                case "$(cat "$dev/class" 2>/dev/null)" in
+                    0x03*|0x0403*)
+                        found_dev=1
+                        safe_write "auto" "$dev/power/control"
+                        ;;
+                esac
+            fi
+        done
+        if [ "$found_dev" -eq 0 ]; then
+            echo "Error: NVIDIA PCI device not found" >&2
+            exit 1
+        fi
+        # Check if any process is actively holding /dev/nvidia* open
+        pids=""
+        if command -v fuser >/dev/null 2>&1; then
+            pids=$(fuser /dev/nvidia0 /dev/nvidiactl /dev/nvidia-modeset /dev/nvidia-uvm 2>/dev/null | tr -s ' ' '\n' | grep -E '^[0-9]+$' | sort -u || true)
+        fi
+        if [ -n "$pids" ]; then
+            names=""
+            for pid in $pids; do
+                comm=$(ps -p "$pid" -o comm= 2>/dev/null | tr -d '\n' || true)
+                [ -n "$comm" ] && names="${names:+$names, }$comm($pid)"
+            done
+            echo "Held awake by: ${names:-unknown process}" >&2
+            exit 1
+        fi
+        # Give runtime PM a moment to suspend back into D3cold
+        sleep 1.2
+        state="unknown"
+        for dev in /sys/bus/pci/devices/*; do
+            [ -r "$dev/vendor" ] && [ -r "$dev/class" ] || continue
+            if [ "$(cat "$dev/vendor" 2>/dev/null)" = "0x10de" ]; then
+                case "$(cat "$dev/class" 2>/dev/null)" in
+                    0x03*)
+                        state=$(cat "$dev/power/runtime_status" 2>/dev/null || echo unknown)
+                        break
+                        ;;
+                esac
+            fi
+        done
+        echo "dGPU state: $state"
+        if [ "$state" != "suspended" ] && [ "$state" != "suspending" ]; then
+            echo "dGPU is still $state (runtime PM set to auto)" >&2
+            exit 1
+        fi
+        exit 0
+        ;;
+    gpu)
+        val="${1:-}"
+        case "$val" in
+            hybrid|integrated|nvidia)
+                ENVY_BIN=""
+                if command -v envycontrol >/dev/null 2>&1; then
+                    ENVY_BIN="envycontrol"
+                elif [ -x /usr/local/bin/envycontrol ]; then
+                    owner=$(stat -c %u /usr/local/bin/envycontrol 2>/dev/null || stat -f %u /usr/local/bin/envycontrol 2>/dev/null || echo -1)
+                    if [ "$owner" = "0" ]; then
+                        ENVY_BIN="/usr/local/bin/envycontrol"
+                    fi
+                fi
+
+                if [ -z "$ENVY_BIN" ]; then
+                    echo "Error: envycontrol not found. Install envycontrol via your package manager or pip (e.g. yay -S envycontrol, dnf copr enable sunwire/envycontrol, or sudo pip install envycontrol)" >&2
+                    exit 1
+                fi
+
+                # Hardware safety check: check if an Intel or AMD iGPU exists on the PCI bus
+                vga_devs=$(lspci 2>/dev/null | grep -iE 'VGA compatible controller|Display controller' || true)
+                has_igpu=false
+                if printf '%s\n' "$vga_devs" | grep -qE '\b(Intel|ATI|AMD|Radeon)\b'; then
+                    has_igpu=true
+                fi
+
+                if [ "$has_igpu" = "false" ]; then
+                    if [ "$val" = "integrated" ]; then
+                        echo "Error: Cannot switch to integrated GPU because no Intel/AMD iGPU was found on the PCI bus (disabled in BIOS / Hardware MUX). Switching would disable your only display adapter and cause a black screen." >&2
+                        exit 1
+                    elif [ "$val" = "hybrid" ]; then
+                        echo "Error: Cannot switch to hybrid mode because your hardware MUX is locked to Discrete GPU Only in BIOS / PredatorSense. Change Display Mode to Dynamic / Optimus in BIOS first." >&2
+                        exit 1
+                    elif [ "$val" = "nvidia" ]; then
+                        echo "Your laptop is already running in 100% Discrete GPU Only mode via BIOS / Hardware MUX."
+                        exit 0
+                    fi
+                fi
+
+                "$ENVY_BIN" -s "$val" ;;
+            *) echo "Error: gpu mode must be hybrid|integrated|nvidia" >&2; exit 1 ;;
+        esac
+        ;;
+    *)
+        echo "Usage: acer-ctl {ping|profile|fan|battery-limit|battery-calibration|usb-charging|backlight-timeout|boot-sound|lcd-override|rgb-effect|rgb-zones|gpu-sleep|gpu} <value>" >&2
+        exit 1
+        ;;
+esac

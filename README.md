@@ -74,14 +74,16 @@
 | :--- | :--- | :--- |
 | **Distro** | [CachyOS Linux](https://cachyos.org/) | Arch-based, rolling release |
 | **Window Manager** | [Hyprland 0.57](https://hyprland.org/) | Lua config, popup blur, auto workspace compaction |
-| **Desktop Shell & Bar** | DankMaterialShell (DMS) | 8 targeted QML overrides + pinned registry plugins |
+| **Desktop Shell & Bar** | DankMaterialShell (DMS) | 11 targeted QML overrides + pinned registry & local plugins |
 | **Theme / Wallpaper UI** | [Quickshell](https://quickshell.outfoxxed.me/) | Custom slanted `theme-picker` (with `wofi` fallback) |
 | **Wallpaper Engine** | `awww` | Smooth animated transitions |
 | **Dynamic Colors** | [Matugen](https://github.com/InioX/matugen) | Syncs Hyprland, terminals, KDE/Qt, GTK3/4, and Quickshell |
 | **Session Manager** | UWSM | `config/uwsm/env` and `env-hyprland` |
-| **Terminal** | **Ghostty** | Alacritty (backup) — both matched to `#131318`, `SF Mono 11`, `0.92` opacity |
+| **Clipboard Persistence** | `wl-clip-persist` | Keeps clipboard alive after source app closes |
+| **Terminal** | **Ghostty** | Alacritty (backup) — both matched to `#131318`, `JetBrainsMono Nerd Font Mono`, `0.92` opacity |
+| **UI Font** | **Google Sans Flex** | `fontconfig`, GTK 3/4, KDE, Zen Browser (`JetBrainsMono Nerd Font Mono` for mono) |
 | **Shell** | Zsh + Powerlevel10k | `ff-accent` wrapper for wallpaper-synced `fastfetch` |
-| **File Manager** | **Dolphin** | Popup blur enabled; duplicate Ghostty KIO entry hidden |
+| **File Manager** | **Dolphin** | Popup blur enabled; cleaned right-click menu (`Send via Blip` only, Purpose Share/KDE Connect hidden) |
 | **Text Editor** | **DMS Notepad** | `gnome-text-editor`, `kate` (fallbacks) |
 | **Image Viewer** | **Loupe** | `imv` (fallback) |
 | **Video Player** | **Celluloid** | `mpv` (fallback) |
@@ -94,15 +96,20 @@
 Full DMS plugin list: [`packages/dms-plugins.md`](packages/dms-plugins.md)
 
 ### Highlights & Custom QML Overrides
-- **DMS Shell Overrides (`local-share/dms-shell-override/`):** Only the 8 customized QML files are tracked:
+- **DMS Shell Overrides (`local-share/dms-shell-override/`):** Only the 11 customized QML files are tracked:
   - `BluetoothTile.qml` & `BluetoothDetail.qml`: live AirPods battery subtitle & `librepods-bridge.sh` integration
   - `TrayMenuManager.qml`: hides `librepods` tray icon while keeping D-Bus SNI alive
   - `BatteryPopoutContent.qml` & `BatteryDeviceList.qml`: unified 6-device battery list with dedupe, `lastSeen`, stale/offline styling, and custom QML `Canvas` L/R/Case icons
-  - `LockSurface.qml`: focus fallback fix (`duxlabs-dev/dux-shell#4727`, commits `c8234fc41`, `1cd502121`)
+  - `LockSurface.qml`: focus fallback fix (`duxlabs-dev/dux-shell#4727`) including power menu guard (`!lockContent.powerMenuOpen`)
   - `MarkupToolbar.qml` & `AnnotationLayer.qml`: 10 vibrant annotation colors with true red (`#ef4444`) default
+  - `HyprlandOverview.qml` & `OverviewWidget.qml`: centered bird's-eye overview showing **only active/occupied workspaces** with dynamic scaling & M3 workspace badges
+  - `SessionService.qml`: spawns apps on the **originating workspace** captured at launch time (`duxlabs-dev/dux-shell#4793`)
+- **Custom Local DMS Plugins (`config/dms/plugins/`):**
+  - `acerSenseLocal`: detached Acer Nitro AN515-46 fork with M3 single-page UI, collapsible Advanced panel, two-way `PowerProfileWatcher` sync, D3cold-safe reads, and `Force sleep dGPU`
+  - `dropShelf`: macOS Yoink/Dropover-inspired top-center drag-and-drop file shelf (`Super + U`)
 - **Auto Workspace Compaction:** `hl.on("workspace.removed", ...)` shifts occupied workspaces down gap-free (`1, 2, 4` → `1, 2, 3`) while protecting the active empty workspace.
 - **Dynamic Accent Services:** `cava-accent.service` auto-regenerates `cava` gradients from the active Matugen/KDE accent color; `ff-accent` injects the accent palette into `fastfetch` at runtime.
-- **Hyprland Plugin:** `dynamic-cursors` (via `hyprpm`, by VirtCode).
+- **Keybinds Cheatsheet:** `Super + K` opens DMS's native keybind overlay fed from `config/hypr/dms-cheatsheet/hyprland.lua`.
 - **Screenshot Annotate Mode:** `Print` launches `dms screenshot --hud off --annotate` directly in draw mode.
 
 ---
@@ -112,7 +119,7 @@ Full DMS plugin list: [`packages/dms-plugins.md`](packages/dms-plugins.md)
 | Component | Details |
 | :--- | :--- |
 | **Model** | Acer Nitro AN515-46 |
-| **Kernel** | `7.3.9-1-cachyos` |
+| **Kernel** | `7.4.0-3-cachyos` |
 | **CPU** | AMD Ryzen 5 6600H (6C / 12T) |
 | **iGPU / dGPU** | AMD Radeon 660M/680M + NVIDIA GeForce RTX 3050 Mobile (PRIME offload) |
 | **RAM** | 16 GB |

@@ -1,0 +1,57 @@
+-- Read-only cheatsheet for DMS Keybinds UI (NOT sourced by Hyprland).
+-- Opened via: dms ipc call keybinds toggleWithPath hyprland /home/burak/.config/hypr/dms-cheatsheet
+
+-- Apps & System
+hl.bind("Super_L", hl.dsp.exec_cmd("dms ipc call spotlight toggle"), { description = "Launcher (Spotlight) — single tap" })
+hl.bind("SUPER + T", hl.dsp.exec_cmd("ghostty"), { description = "Terminal (Ghostty)" })
+hl.bind("SUPER + E", hl.dsp.exec_cmd("dolphin"), { description = "File Manager (Dolphin)" })
+hl.bind("SUPER + W", hl.dsp.exec_cmd("zen-browser"), { description = "Zen Browser" })
+hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("zen-browser --private-window"), { description = "Zen Browser (Private)" })
+hl.bind("SUPER + H", hl.dsp.exec_cmd("helium-browser"), { description = "Helium Browser" })
+hl.bind("SUPER + M", hl.dsp.exec_cmd("music"), { description = "YT Music" })
+hl.bind("SUPER + V", hl.dsp.exec_cmd("dms ipc call clipboard toggle"), { description = "Clipboard" })
+hl.bind("SUPER + period", hl.dsp.exec_cmd("dms ipc call spotlight toggleQuery ':e '"), { description = "Emoji Picker" })
+hl.bind("SUPER + B", hl.dsp.exec_cmd("wallpaper-picker"), { description = "Wallpaper Picker" })
+hl.bind("SUPER + L", hl.dsp.exec_cmd("lock"), { description = "Lock Screen" })
+hl.bind("SUPER + ESCAPE", hl.dsp.exec_cmd("dms ipc call processlist toggle"), { description = "Process List" })
+hl.bind("CTRL + SHIFT + ESCAPE", hl.dsp.exec_cmd("ghostty -e btop"), { description = "btop" })
+hl.bind("CTRL + ALT + DELETE", hl.dsp.exec_cmd("dms ipc call fullscreenPowerMenu toggle"), { description = "Power Menu" })
+
+-- Screenshots & Tools
+hl.bind("Print", hl.dsp.exec_cmd("dms screenshot"), { description = "Area Screenshot + Annotate" })
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("dms screenshot full"), { description = "Fullscreen Screenshot" })
+hl.bind("SUPER + Print", hl.dsp.exec_cmd("dms screenshot window"), { description = "Window Screenshot" })
+hl.bind("SUPER + SHIFT + Print", hl.dsp.exec_cmd("ocr-capture"), { description = "OCR Capture" })
+hl.bind("SUPER + R", hl.dsp.exec_cmd("dms ipc call quickCapture toggle"), { description = "Quick Capture" })
+hl.bind("SUPER + D", hl.dsp.exec_cmd("dms ipc call annotate toggle"), { description = "Draw / Annotate Overlay" })
+hl.bind("SUPER + I", hl.dsp.exec_cmd("dms ipc call color-picker toggle"), { description = "Color Picker" })
+hl.bind("SUPER + N", hl.dsp.exec_cmd("dms ipc call night toggle"), { description = "Night Light Toggle" })
+hl.bind("SUPER + O", hl.dsp.exec_cmd("dms ipc call powerprofile cycle"), { description = "Power Profile Cycle" })
+hl.bind("SUPER + K", hl.dsp.exec_cmd("dms ipc call keybinds toggleWithPath"), { description = "Keybinds Cheatsheet" })
+
+-- Windows
+hl.bind("SUPER + Q", hl.dsp.window.close(), { description = "Close Window / Power Menu" })
+hl.bind("ALT + F4", hl.dsp.window.close(), { description = "Close Window / Power Menu" })
+hl.bind("SUPER + SHIFT + Q", hl.dsp.exec_cmd("hyprctl kill"), { description = "Force Kill Window" })
+hl.bind("SUPER + CTRL + ESCAPE", hl.dsp.exec_cmd("hyprctl kill"), { description = "Force Kill Window" })
+hl.bind("SUPER + F", hl.dsp.window.fullscreen(), { description = "Fullscreen (hide bar)" })
+hl.bind("SUPER + G", hl.dsp.window.fullscreen(), { description = "Maximize (keep bar)" })
+hl.bind("SUPER + A", hl.dsp.window.float(), { description = "Floating / Tiling Toggle" })
+hl.bind("SUPER + C", hl.dsp.window.center(), { description = "Center (floating) / Pseudotile (tiled)" })
+hl.bind("SUPER + P", hl.dsp.window.pin(), { description = "Pin Floating Window" })
+hl.bind("SUPER + S", hl.dsp.layout("togglesplit"), { description = "Toggle Split / Master Orientation" })
+hl.bind("SUPER + Y", hl.dsp.exec_cmd("layout"), { description = "Toggle Layout (dwindle / master)" })
+hl.bind("SUPER + X", hl.dsp.exec_cmd("dms ipc call hypr toggleOverview"), { description = "Workspace Overview" })
+hl.bind("SUPER + U", hl.dsp.exec_cmd("dms ipc call dropShelf toggle"), { description = "Drop Shelf (drag & drop)" })
+hl.bind("SUPER + left", hl.dsp.focus({ direction = "left" }), { description = "Focus Left" })
+hl.bind("SUPER + right", hl.dsp.focus({ direction = "right" }), { description = "Focus Right" })
+hl.bind("SUPER + up", hl.dsp.focus({ direction = "up" }), { description = "Focus Up" })
+hl.bind("SUPER + down", hl.dsp.focus({ direction = "down" }), { description = "Focus Down" })
+hl.bind("SUPER + SHIFT + left", hl.dsp.window.move({ direction = "left" }), { description = "Move Window Left" })
+hl.bind("SUPER + SHIFT + right", hl.dsp.window.move({ direction = "right" }), { description = "Move Window Right" })
+hl.bind("SUPER + SHIFT + up", hl.dsp.window.move({ direction = "up" }), { description = "Move Window Up" })
+hl.bind("SUPER + SHIFT + down", hl.dsp.window.move({ direction = "down" }), { description = "Move Window Down" })
+
+-- Workspaces & Scratchpad
+hl.bind("SUPER + Z", hl.dsp.window.move({ workspace = "special" }), { description = "Send / Return Scratchpad" })
+hl.bind("SUPER + BACKSPACE", hl.dsp.workspace.toggle_special(), { description = "Toggle Scratchpad" })

@@ -3,7 +3,7 @@
 size = 11.0
 
 [font.normal]
-family = "SF Mono"
+family = "JetBrainsMono Nerd Font Mono"
 style = "Regular"
 
 [window]

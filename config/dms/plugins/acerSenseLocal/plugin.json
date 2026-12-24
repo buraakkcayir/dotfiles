@@ -1,0 +1,14 @@
+{
+    "id": "acerSenseLocal",
+    "name": "Acer Sense Local",
+    "description": "Local fork of Acer Sense Pro tailored for Acer Nitro AN515-46 (D3cold-safe GPU polling, hides unsupported Eco/Turbo profiles, detached from upstream updates).",
+    "version": "2.0.0-local",
+    "author": "burak (forked from Dhruv1249)",
+    "type": "widget",
+    "capabilities": ["dankbar-widget"],
+    "component": "./AcerSenseWidget.qml",
+    "icon": "memory",
+    "settings": "./AcerSenseSettings.qml",
+    "requires_dms": ">=2.0.0",
+    "permissions": ["settings_read", "settings_write", "process"]
+}
