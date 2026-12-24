@@ -18,5 +18,3 @@ Showcase images used by `README.md`.
 | `lockscreen.png` | DMS Lockscreen |
 | `process-list.jpg` | DMS System Monitor / Process List (`Super + Esc`) |
 | `music-app.png` | Music player synced lyrics view |
-
-> **Privacy tip:** Before replacing or adding new screenshots, double-check that no LAN IP addresses, locations, profile photos, Wi-Fi SSIDs, or tokens are visible.
