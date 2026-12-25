@@ -90,6 +90,7 @@ CONFIG_DIRS=(
   gtk-4.0
   hypr
   matugen
+  qt6ct
   quickshell
   uwsm
 )
@@ -104,7 +105,7 @@ for f in settings.json plugins.lock.json update-registry-plugins.sh; do
 done
 
 # DMS local plugins
-for p in acerSenseLocal dropShelf; do
+for p in acerSenseLocal dropShelf wallpaperHub; do
   link_item "$REPO_DIR/config/dms/plugins/$p" "$HOME/.config/dms/plugins/$p"
 done
 

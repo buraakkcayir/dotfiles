@@ -17,7 +17,7 @@ ShellRoot {
     property color selectedBorder: "#c2c1ff"
     property color unselectedBorder: "#47464f"
 
-    // Omarchy ImagePicker.qml dimensions
+    // Birebir Omarchy ImagePicker.qml ölçüleri
     property int expandedWidth: 768
     property int expandedHeight: 475
     property int sliceWidth: 108
@@ -88,7 +88,7 @@ ShellRoot {
         }
     }
 
-    // Scan current wallpaper and wallpaper list
+    // Mevcut duvar kağıdını ve listeyi tara
     Process {
         id: scanProc
         command: [Quickshell.env("HOME") + "/.config/quickshell/theme-picker/list.sh"]
@@ -126,7 +126,7 @@ ShellRoot {
         WlrLayershell.namespace: "omarchy-theme-picker"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
-        // Close when clicking outside
+        // Dışarı tıklayınca kapat
         MouseArea {
             anchors.fill: parent
             onClicked: Qt.quit()
@@ -188,7 +188,7 @@ ShellRoot {
                     }
                 }
 
-                // Visible slices (selected + left/right neighbors)
+                // Görünen dilim listesi (seçili + sağ/sol komşular)
                 Repeater {
                     model: {
                         var n = root.filteredItems.length
@@ -310,7 +310,7 @@ ShellRoot {
                 }
             }
 
-            // Subtitle (selected theme / wallpaper name)
+            // Alt başlık (seçili tema / duvar kağıdı adı)
             Text {
                 id: selectedLabel
                 anchors.top: carousel.bottom
@@ -321,14 +321,14 @@ ShellRoot {
                 color: root.foreground
                 style: Text.Outline
                 styleColor: Qt.rgba(root.dimColor.r, root.dimColor.g, root.dimColor.b, 0.8)
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: "Google Sans Flex"
                 font.pixelSize: 22
                 font.weight: Font.DemiBold
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
             }
 
-            // Live filter query text
+            // Canlı filtre metni
             Text {
                 visible: root.filterText.length > 0
                 anchors.top: selectedLabel.bottom
@@ -339,9 +339,86 @@ ShellRoot {
                 color: root.selectedBorder
                 style: Text.Outline
                 styleColor: Qt.rgba(root.dimColor.r, root.dimColor.g, root.dimColor.b, 0.8)
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: "Google Sans Flex"
                 font.pixelSize: 15
                 horizontalAlignment: Text.AlignHCenter
+            }
+
+            // Sağ alt: Random & Advanced (Wallpaper Hub)
+            Row {
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.rightMargin: 28
+                anchors.bottomMargin: 28
+                spacing: 10
+
+                Rectangle {
+                    height: 38
+                    width: randTxt.implicitWidth + 30
+                    radius: randArea.pressed ? 10 : 19
+                    color: randArea.containsMouse ? Qt.rgba(root.selectedBorder.r, root.selectedBorder.g, root.selectedBorder.b, 0.28) : Qt.rgba(root.dimColor.r, root.dimColor.g, root.dimColor.b, 0.82)
+                    border.width: 1
+                    border.color: Qt.rgba(root.selectedBorder.r, root.selectedBorder.g, root.selectedBorder.b, randArea.containsMouse ? 0.9 : 0.4)
+                    scale: randArea.pressed ? 0.95 : (randArea.containsMouse ? 1.03 : 1.0)
+
+                    Behavior on radius { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                    Text {
+                        id: randTxt
+                        anchors.centerIn: parent
+                        text: "󰒝  Random"
+                        color: root.foreground
+                        font.family: "Google Sans Flex"
+                        font.pixelSize: 14
+                        font.weight: Font.DemiBold
+                    }
+
+                    MouseArea {
+                        id: randArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            Quickshell.execDetached(["sh", "-c", "dms ipc call wallpaperHub random"]);
+                            Qt.quit();
+                        }
+                    }
+                }
+
+                Rectangle {
+                    height: 38
+                    width: advTxt.implicitWidth + 30
+                    radius: advArea.pressed ? 10 : 19
+                    color: advArea.containsMouse ? root.selectedBorder : Qt.rgba(root.selectedBorder.r, root.selectedBorder.g, root.selectedBorder.b, 0.22)
+                    border.width: 1
+                    border.color: root.selectedBorder
+                    scale: advArea.pressed ? 0.95 : (advArea.containsMouse ? 1.03 : 1.0)
+
+                    Behavior on radius { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                    Text {
+                        id: advTxt
+                        anchors.centerIn: parent
+                        text: "󰒓  Advanced"
+                        color: advArea.containsMouse ? root.dimColor : root.foreground
+                        font.family: "Google Sans Flex"
+                        font.pixelSize: 14
+                        font.weight: Font.DemiBold
+                    }
+
+                    MouseArea {
+                        id: advArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            Quickshell.execDetached(["sh", "-c", "dms ipc call wallpaperHub open"]);
+                            Qt.quit();
+                        }
+                    }
+                }
             }
         }
     }

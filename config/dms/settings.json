@@ -116,7 +116,7 @@
       "surfaceColor": "default",
       "surfaceCustomColor": "#6750A4",
       "widgetFollowInterfaceStyle": false,
-      "widgetTransparency": 0.7,
+      "widgetTransparency": 0.35,
       "squareCorners": false,
       "noBackground": false,
       "widgetStyle": "pills",
@@ -379,12 +379,12 @@
   "terminalsAlwaysDark": true,
   "terminalPalette": "medium",
   "interfaceStyle": "expressive",
-  "popupTransparency": 0.7,
+  "popupTransparency": 0.35,
   "blurBorderEnabled": true,
   "blurEnabled": true,
   "blurBorderSeeded": true,
   "blurBorderOpacity": 0.25,
-  "foregroundLayerTransparency": 0.7,
+  "foregroundLayerTransparency": 0.18,
   "blurLayerOutlineOpacity": 0,
   "m3ElevationEnabled": false,
   "radiusMode": "scale",
@@ -607,7 +607,7 @@
         ],
         "syncPositionAcrossScreens": true,
         "style": "expressive",
-        "profileVisibility": "always",
+        "profileVisibility": "never",
         "passwordVisibility": "always"
       },
       "name": "Password"
@@ -711,7 +711,7 @@
         ],
         "syncPositionAcrossScreens": true,
         "style": "expressive",
-        "profileVisibility": "always",
+        "profileVisibility": "never",
         "passwordVisibility": "always"
       },
       "name": "Password"
@@ -1060,7 +1060,7 @@
   "notificationPopupShadowEnabled": true,
   "floatingWindowTransparency": 0.7,
   "floatingWindowForegroundTransparency": 0.5,
-  "osdAlwaysShowValue": false,
+  "osdAlwaysShowValue": true,
   "spotlightSectionViewModes": {
     "apps": "list"
   },
@@ -1140,5 +1140,14 @@
   "notepadUseMonospace": true,
   "greeterAutoLogin": true,
   "keybindsModifierStyle": "windows",
-  "keybindsFloatingWindow": true
+  "keybindsFloatingWindow": true,
+  "matugenSpec": "dms",
+  "matugenSurfaceTint": "default",
+  "matugenSourceMode": "dominant",
+  "controlCenterEditLayout": "docked",
+  "osdPowerProfileEnabled": true,
+  "osdWorkspaceEnabled": false,
+  "osdKeyboardLayoutEnabled": true,
+  "osdDoNotDisturbEnabled": true,
+  "osdMediaPlaybackEnabled": false
 }

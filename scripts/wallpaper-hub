@@ -1,0 +1,374 @@
+#!/usr/bin/env bash
+# Unified wallpaper backend for wallpaperHub DMS plugin v2.
+# Subcommands:
+#   categories                    -> JSON list of category folder names + counts
+#   list [category]               -> JSON list of images
+#   ws-map                        -> JSON map of workspace_id -> image_path
+#   ws-groups                     -> JSON map of workspace_id -> category_name
+#   ws-set <ws_id> <img_path>     -> assign static wallpaper to workspace without switching
+#   ws-group-set <ws_id> <cat>    -> assign category pool to workspace (clears static pin)
+#   ws-unset <ws_id>              -> remove saved wallpaper & group for a single workspace
+#   ws-cycle <active_ws_id>       -> auto-cycle tick honoring workspace groups & static pins
+#   apply <img_path> [effect] [ws]-> animated awww apply + optional Matugen sync
+#   random [category] [effect]    -> pick random image & apply
+#   prev                          -> step back to previous wallpaper in history
+#   ws-apply <ws_id>              -> apply per-workspace wallpaper if enabled
+#   reboot-apply                  -> apply random wallpaper on reboot if autoCycle=reboot
+#   clear-ws                      -> clear saved per-workspace mapping
+#   clear-history                 -> clear wallpaper history
+set -euo pipefail
+
+ROOT="$HOME/Pictures/Wallpapers"
+STATE_DIR="$HOME/.cache/wallpaper-hub"
+CUR_FILE="$HOME/.cache/current_wallpaper"
+HIST_FILE="$STATE_DIR/history.txt"
+CFG_FILE="$HOME/.config/dms/wallpaper-hub.json"
+WS_MAP_FILE="$STATE_DIR/workspaces.json"
+WS_GROUP_FILE="$STATE_DIR/workspace_groups.json"
+WS_LAST_FILE="$STATE_DIR/workspace_last.json"
+mkdir -p "$STATE_DIR"
+
+get_cfg() {
+    local key="$1"
+    local def="$2"
+    if [ -f "$CFG_FILE" ]; then
+        jq -r --arg k "$key" --arg d "$def" 'if has($k) then .[$k] | tostring else $d end' "$CFG_FILE" 2>/dev/null || echo "$def"
+    else
+        echo "$def"
+    fi
+}
+
+apply_image() {
+    local img="$1"
+    local effect="${2:-$(get_cfg effect random)}"
+    local duration
+    local fps
+    local sync_matugen
+    duration="$(get_cfg duration 1.0)"
+    fps="$(get_cfg fps 144)"
+    sync_matugen="$(get_cfg syncMatugen true)"
+
+    if [ -z "$img" ] || [ ! -f "$img" ]; then
+        echo "Missing image: $img" >&2
+        exit 1
+    fi
+
+    if [ "$effect" = "random" ]; then
+        local effects=(grow wipe wave outer center fade left right top bottom any)
+        effect="${effects[$RANDOM % ${#effects[@]}]}"
+    fi
+
+    if ! pgrep -x awww-daemon >/dev/null 2>&1; then
+        uwsm app -- awww-daemon >/dev/null 2>&1 &
+        sleep 0.4
+    fi
+
+    local extra_args=()
+    if [ "$effect" = "wave" ]; then
+        extra_args=(--transition-angle 30 --transition-wave 25,25)
+    elif [ "$effect" = "wipe" ]; then
+        extra_args=(--transition-angle 30)
+    elif [ "$effect" = "grow" ] || [ "$effect" = "outer" ]; then
+        extra_args=(--transition-pos center)
+    fi
+
+    awww img "$img" \
+        --transition-type "$effect" \
+        --transition-duration "$duration" \
+        --transition-fps "$fps" \
+        --transition-step 90 \
+        "${extra_args[@]}" >/dev/null 2>&1 || true
+
+    local prev_cur=""
+    [ -f "$CUR_FILE" ] && prev_cur="$(cat "$CUR_FILE" 2>/dev/null || true)"
+    if [ -n "$prev_cur" ] && [ "$prev_cur" != "$img" ] && [ "${NO_HIST:-0}" != "1" ]; then
+        printf '%s\n' "$prev_cur" >> "$HIST_FILE"
+        tail -n 50 "$HIST_FILE" > "$HIST_FILE.tmp" && mv "$HIST_FILE.tmp" "$HIST_FILE"
+    fi
+
+    printf '%s\n' "$img" > "$CUR_FILE"
+
+    if [ "$sync_matugen" = "true" ]; then
+        (
+            if pgrep -x dms >/dev/null 2>&1; then
+                dms ipc call wallpaper set "$img" >/dev/null 2>&1 || true
+            fi
+            matugen image "$img" -m dark --source-color-index 0 >/dev/null 2>&1 || true
+            if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
+                plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
+                plasma-apply-colorscheme MatugenDark >/dev/null 2>&1 || true
+                matugen image "$img" -m dark --source-color-index 0 -t gtk3 -t gtk4 >/dev/null 2>&1 || true
+            fi
+            hyprctl reload >/dev/null 2>&1 || true
+        ) >/dev/null 2>&1 &
+    fi
+
+    echo "$img"
+}
+
+cmd="${1:-}"
+shift || true
+
+case "$cmd" in
+    categories)
+        python3 - <<'PY'
+import json, os
+root = os.path.expanduser("~/Pictures/Wallpapers")
+exts = (".jpg", ".jpeg", ".png", ".webp")
+cats = []
+total = 0
+if os.path.isdir(root):
+    for d in sorted(os.listdir(root)):
+        p = os.path.join(root, d)
+        if not os.path.isdir(p):
+            continue
+        n = sum(1 for f in os.listdir(p) if os.path.isfile(os.path.join(p, f)) and f.lower().endswith(exts))
+        if n > 0:
+            cats.append({"name": d, "count": n})
+            total += n
+print(json.dumps({"total": total, "categories": cats}))
+PY
+        ;;
+    list)
+        cat_name="${1:-all}"
+        python3 - "$cat_name" <<'PY'
+import json, os, sys
+cat = sys.argv[1]
+root = os.path.expanduser("~/Pictures/Wallpapers")
+exts = (".jpg", ".jpeg", ".png", ".webp")
+search = root if cat == "all" else os.path.join(root, cat)
+items = []
+if os.path.isdir(search):
+    for dp, _, fns in os.walk(search):
+        for fn in sorted(fns):
+            if fn.lower().endswith(exts):
+                full = os.path.join(dp, fn)
+                items.append({
+                    "path": full,
+                    "name": fn,
+                    "category": os.path.basename(dp),
+                })
+items.sort(key=lambda x: (x["category"], x["name"]))
+print(json.dumps(items))
+PY
+        ;;
+    ws-map)
+        if [ -f "$WS_MAP_FILE" ]; then
+            cat "$WS_MAP_FILE"
+        else
+            echo '{}'
+        fi
+        ;;
+    ws-groups)
+        if [ -f "$WS_GROUP_FILE" ]; then
+            cat "$WS_GROUP_FILE"
+        else
+            echo '{}'
+        fi
+        ;;
+    ws-set)
+        ws_id="${1:-}"
+        img="${2:-}"
+        if [ -z "$ws_id" ] || [ -z "$img" ] || [ ! -f "$img" ]; then
+            echo "Usage: wallpaper-hub ws-set <ws_id> <img_path>" >&2
+            exit 1
+        fi
+        [ -f "$WS_MAP_FILE" ] || echo '{}' > "$WS_MAP_FILE"
+        tmp="$(mktemp)"
+        jq --arg ws "$ws_id" --arg img "$img" '.[$ws] = $img' "$WS_MAP_FILE" > "$tmp" && mv "$tmp" "$WS_MAP_FILE"
+        if [ -f "$WS_GROUP_FILE" ]; then
+            tmp="$(mktemp)"
+            jq --arg ws "$ws_id" 'del(.[$ws])' "$WS_GROUP_FILE" > "$tmp" && mv "$tmp" "$WS_GROUP_FILE"
+        fi
+        echo "$img"
+        ;;
+    ws-group-set)
+        ws_id="${1:-}"
+        cat_name="${2:-}"
+        [ -n "$ws_id" ] && [ -n "$cat_name" ] || exit 1
+        [ -f "$WS_GROUP_FILE" ] || echo '{}' > "$WS_GROUP_FILE"
+        tmp="$(mktemp)"
+        jq --arg ws "$ws_id" --arg c "$cat_name" '.[$ws] = $c' "$WS_GROUP_FILE" > "$tmp" && mv "$tmp" "$WS_GROUP_FILE"
+        if [ -f "$WS_MAP_FILE" ]; then
+            tmp="$(mktemp)"
+            jq --arg ws "$ws_id" 'del(.[$ws])' "$WS_MAP_FILE" > "$tmp" && mv "$tmp" "$WS_MAP_FILE"
+        fi
+        if [ -f "$WS_LAST_FILE" ]; then
+            tmp="$(mktemp)"
+            jq --arg ws "$ws_id" 'del(.[$ws])' "$WS_LAST_FILE" > "$tmp" && mv "$tmp" "$WS_LAST_FILE"
+        fi
+        echo "$cat_name"
+        ;;
+    ws-unset)
+        ws_id="${1:-}"
+        [ -n "$ws_id" ] || exit 1
+        for f in "$WS_MAP_FILE" "$WS_GROUP_FILE" "$WS_LAST_FILE"; do
+            if [ -f "$f" ]; then
+                tmp="$(mktemp)"
+                jq --arg ws "$ws_id" 'del(.[$ws])' "$f" > "$tmp" && mv "$tmp" "$f"
+            fi
+        done
+        echo "removed"
+        ;;
+    apply)
+        img="${1:-}"
+        effect="${2:-$(get_cfg effect random)}"
+        ws_id="${3:-}"
+        if [ -n "$ws_id" ] && [ "$(get_cfg perWorkspace false)" = "true" ]; then
+            [ -f "$WS_MAP_FILE" ] || echo '{}' > "$WS_MAP_FILE"
+            tmp="$(mktemp)"
+            jq --arg ws "$ws_id" --arg img "$img" '.[$ws] = $img' "$WS_MAP_FILE" > "$tmp" && mv "$tmp" "$WS_MAP_FILE"
+        fi
+        apply_image "$img" "$effect"
+        ;;
+    random)
+        cat_name="${1:-$(get_cfg category all)}"
+        effect="${2:-$(get_cfg effect random)}"
+        search="$ROOT"
+        if [ "$cat_name" != "all" ] && [ -d "$ROOT/$cat_name" ]; then
+            search="$ROOT/$cat_name"
+        fi
+        cur=""
+        [ -f "$CUR_FILE" ] && cur="$(cat "$CUR_FILE" 2>/dev/null || true)"
+        img="$(find "$search" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | grep -Fxv "$cur" | shuf -n 1 || true)"
+        if [ -z "$img" ]; then
+            img="$(find "$search" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | shuf -n 1 || true)"
+        fi
+        [ -n "$img" ] || exit 1
+        apply_image "$img" "$effect"
+        ;;
+    prev)
+        [ -f "$HIST_FILE" ] || exit 0
+        prev_img=""
+        while [ -s "$HIST_FILE" ]; do
+            cand="$(tail -n 1 "$HIST_FILE")"
+            head -n -1 "$HIST_FILE" > "$HIST_FILE.tmp" && mv "$HIST_FILE.tmp" "$HIST_FILE"
+            if [ -n "$cand" ] && [ -f "$cand" ]; then
+                prev_img="$cand"
+                break
+            fi
+        done
+        [ -n "$prev_img" ] || exit 0
+        NO_HIST=1 apply_image "$prev_img" "$(get_cfg effect random)"
+        ;;
+    ws-apply)
+        ws_id="${1:-}"
+        [ -n "$ws_id" ] || exit 0
+        [ "$(get_cfg perWorkspace false)" = "true" ] || exit 0
+        effect="$(get_cfg effect random)"
+        img=""
+        # 1) Static pinned wallpaper takes priority
+        if [ -f "$WS_MAP_FILE" ]; then
+            img="$(jq -r --arg ws "$ws_id" '.[$ws] // empty' "$WS_MAP_FILE" 2>/dev/null || true)"
+        fi
+        # 2) Otherwise check assigned category group
+        if [ -z "$img" ] || [ ! -f "$img" ]; then
+            grp=""
+            if [ -f "$WS_GROUP_FILE" ]; then
+                grp="$(jq -r --arg ws "$ws_id" '.[$ws] // empty' "$WS_GROUP_FILE" 2>/dev/null || true)"
+            fi
+            if [ -n "$grp" ]; then
+                if [ -f "$WS_LAST_FILE" ]; then
+                    img="$(jq -r --arg ws "$ws_id" '.[$ws] // empty' "$WS_LAST_FILE" 2>/dev/null || true)"
+                fi
+                if [ -z "$img" ] || [ ! -f "$img" ]; then
+                    search="$ROOT"
+                    if [ "$grp" != "all" ] && [ -d "$ROOT/$grp" ]; then
+                        search="$ROOT/$grp"
+                    fi
+                    img="$(find "$search" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | shuf -n 1 || true)"
+                    if [ -n "$img" ]; then
+                        [ -f "$WS_LAST_FILE" ] || echo '{}' > "$WS_LAST_FILE"
+                        tmp="$(mktemp)"
+                        jq --arg ws "$ws_id" --arg img "$img" '.[$ws] = $img' "$WS_LAST_FILE" > "$tmp" && mv "$tmp" "$WS_LAST_FILE"
+                    fi
+                fi
+            fi
+        fi
+        # 3) Fallback: global random cached only if nothing set
+        [ -n "$img" ] && [ -f "$img" ] || exit 0
+        cur=""
+        [ -f "$CUR_FILE" ] && cur="$(cat "$CUR_FILE" 2>/dev/null || true)"
+        if [ "$img" != "$cur" ]; then
+            NO_HIST=1 apply_image "$img" "$effect"
+        fi
+        ;;
+    ws-cycle)
+        active_ws="${1:-1}"
+        # Skip automatic cycle on battery if enabled
+        if [ "$(get_cfg pauseOnBattery false)" = "true" ]; then
+            on_ac=1
+            for ps in /sys/class/power_supply/A*/online /sys/class/power_supply/ACAD/online; do
+                if [ -f "$ps" ]; then
+                    val="$(cat "$ps" 2>/dev/null || echo 1)"
+                    if [ "$val" = "0" ]; then
+                        on_ac=0
+                    else
+                        on_ac=1
+                        break
+                    fi
+                fi
+            done
+            [ "$on_ac" = "1" ] || exit 0
+        fi
+        effect="$(get_cfg effect random)"
+        scope="$(get_cfg randomScope category)"
+        global_cat="all"
+        if [ "$scope" = "category" ]; then
+            global_cat="$(get_cfg category all)"
+        fi
+        if [ "$(get_cfg perWorkspace false)" = "true" ]; then
+            # Rotate cached random image for every grouped workspace
+            if [ -f "$WS_GROUP_FILE" ]; then
+                : > "$STATE_DIR/ws_last_new.json"
+                [ -f "$WS_LAST_FILE" ] || echo '{}' > "$WS_LAST_FILE"
+                while IFS=$'\t' read -r ws grp; do
+                    [ -n "$ws" ] && [ -n "$grp" ] || continue
+                    search="$ROOT"
+                    if [ "$grp" != "all" ] && [ -d "$ROOT/$grp" ]; then
+                        search="$ROOT/$grp"
+                    fi
+                    prev_img="$(jq -r --arg ws "$ws" '.[$ws] // empty' "$WS_LAST_FILE" 2>/dev/null || true)"
+                    next_img="$(find "$search" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | grep -Fxv "$prev_img" | shuf -n 1 || true)"
+                    [ -n "$next_img" ] || next_img="$(find "$search" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | shuf -n 1 || true)"
+                    if [ -n "$next_img" ]; then
+                        tmp="$(mktemp)"
+                        jq --arg ws "$ws" --arg img "$next_img" '.[$ws] = $img' "$WS_LAST_FILE" > "$tmp" && mv "$tmp" "$WS_LAST_FILE"
+                        if [ "$ws" = "$active_ws" ]; then
+                            NO_HIST=1 apply_image "$next_img" "$effect"
+                        fi
+                    fi
+                done < <(jq -r 'to_entries[] | "\(.key)\t\(.value)"' "$WS_GROUP_FILE" 2>/dev/null || true)
+            fi
+            # If active workspace has neither static pin nor group, cycle from global pool
+            has_pin=""
+            has_grp=""
+            [ -f "$WS_MAP_FILE" ] && has_pin="$(jq -r --arg ws "$active_ws" '.[$ws] // empty' "$WS_MAP_FILE" 2>/dev/null || true)"
+            [ -f "$WS_GROUP_FILE" ] && has_grp="$(jq -r --arg ws "$active_ws" '.[$ws] // empty' "$WS_GROUP_FILE" 2>/dev/null || true)"
+            if [ -z "$has_pin" ] && [ -z "$has_grp" ]; then
+                "$0" random "$global_cat" "$effect"
+            fi
+        else
+            "$0" random "$global_cat" "$effect"
+        fi
+        ;;
+    reboot-apply)
+        if [ "$(get_cfg autoCycle off)" = "reboot" ]; then
+            "$0" random "$(get_cfg category all)" "$(get_cfg effect random)"
+        fi
+        ;;
+    clear-ws)
+        echo '{}' > "$WS_MAP_FILE"
+        echo '{}' > "$WS_GROUP_FILE"
+        echo '{}' > "$WS_LAST_FILE"
+        echo "cleared"
+        ;;
+    clear-history)
+        : > "$HIST_FILE"
+        echo "cleared"
+        ;;
+    *)
+        echo "Usage: wallpaper-hub {categories|list|ws-map|ws-groups|ws-set|ws-group-set|ws-unset|ws-cycle|apply|random|prev|ws-apply|reboot-apply|clear-ws|clear-history}" >&2
+        exit 1
+        ;;
+esac

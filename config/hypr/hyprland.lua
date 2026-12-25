@@ -41,7 +41,7 @@ hl.on("hyprland.start", function()
     -- DMS (dms.service systemd user unit olarak graphical-session.target ile otomatik başlar)
     -- Efektli duvar kağıdı motoru
     hl.exec_cmd(uapp("awww-daemon"))
-    hl.exec_cmd([[bash -c 'sleep 0.6; wp=$(cat ~/.cache/current_wallpaper 2>/dev/null || echo /usr/share/wallpapers/walls-catppuccin-mocha-master/river-city.jpg); command -v awww >/dev/null && awww img "$wp" --transition-type none']])
+    hl.exec_cmd([[bash -c 'sleep 0.6; wp=$(cat ~/.cache/current_wallpaper 2>/dev/null || true); [ -n "$wp" ] && [ -f "$wp" ] && command -v awww >/dev/null && awww img "$wp" --transition-type none; sleep 0.6; /home/burak/.local/bin/wallpaper-hub reboot-apply >/dev/null 2>&1 || true']])
     hl.exec_cmd(uapp("/usr/lib/hyprpolkitagent/hyprpolkitagent"))
     hl.exec_cmd(uapp("wl-clip-persist --clipboard regular"))
     hl.exec_cmd("hyprpm reload")
@@ -79,10 +79,10 @@ hl.config({
 
     decoration = {
         rounding = 0,
-        active_opacity = 1.0,
-        inactive_opacity = 1.0,
+        active_opacity = 0.90,
+        inactive_opacity = 0.85,
         shadow = { enabled = false },
-        blur = { enabled = true, size = 8, passes = 2, new_optimizations = true, vibrancy = 0.1696, popups = true, popups_ignorealpha = 0.2 },
+        blur = { enabled = true, size = 6, passes = 4, noise = 0.008, contrast = 0.96, brightness = 0.85, new_optimizations = true, vibrancy = 0.22, popups = false, popups_ignorealpha = 0.2 },
     },
 
     animations = { enabled = true },
@@ -236,6 +236,8 @@ bind(mainMod .. " + CTRL + ESCAPE", function() return hl.dsp.exec_cmd("hyprctl k
 bind(mainMod .. " + SHIFT + Q", function() return hl.dsp.exec_cmd("hyprctl kill") end)
 bind(mainMod .. " + L",      function() return hl.dsp.exec_cmd(lockCmd) end)
 bind(mainMod .. " + B",         function() return hl.dsp.exec_cmd("/home/burak/.local/bin/wallpaper-picker") end)
+bind(mainMod .. " + SHIFT + B", function() return hl.dsp.exec_cmd("dms ipc call wallpaperHub random") end)
+bind(mainMod .. " + CTRL + B",  function() return hl.dsp.exec_cmd("dms ipc call wallpaperHub prev") end)
 -- bind(mainMod .. " + SHIFT + M", function() return hl.dsp.exec_cmd("uwsm stop") end)
 
 -- Screenshots (DMS native: dosya + pano)
@@ -369,6 +371,12 @@ end
 
 -- Auto-compact numbered workspaces when an emptied workspace is destroyed on switch
 local compacting_ws = false
+hl.on("workspace.active", function(ws)
+    if ws and not ws.special and ws.id and ws.id >= 1 then
+        hl.exec_cmd("/home/burak/.local/bin/wallpaper-hub ws-apply " .. tostring(ws.id))
+    end
+end)
+
 hl.on("workspace.removed", function()
     if compacting_ws then
         return

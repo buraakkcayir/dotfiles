@@ -1,3 +1,14 @@
 [Show]
+extract-here=true
+extract-here-keep=true
+extract-to=true
+forgetfileitemaction=true
+hidefileitemaction=false
+kactivitymanagerd_fileitem_linking_plugin=false
 kdeconnectfileitemaction=false
+movetonewfolderitemaction=true
+sendBlip=true
+setfoldericonitemaction=true
 sharefileitemaction=false
+tagsfileitemaction=false
+test=true

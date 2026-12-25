@@ -1,0 +1,27 @@
+{
+  "id": "wallpaperHub",
+  "name": "Wallpaper Hub",
+  "description": "Unified Material 3 wallpaper picker, randomizer, transition effects, auto-cycling, and per-workspace rules",
+  "category": "appearance",
+  "version": "1.0.0",
+  "requires_dms": ">=2.0.0",
+  "author": "burak",
+  "icon": "wallpaper",
+  "type": "daemon",
+  "component": "./WallpaperHub.qml",
+  "capabilities": [
+    "ipc"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "distro": [
+    "any"
+  ],
+  "dependencies": [],
+  "permissions": [
+    "process",
+    "settings_read",
+    "settings_write"
+  ]
+}

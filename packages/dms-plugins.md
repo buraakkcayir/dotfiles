@@ -8,6 +8,7 @@
 | :--- | :--- | :--- |
 | `acerSenseLocal` | Local fork of `Dhruv1249/dms-acer-sense` | Acer Nitro AN515-46 thermal/fan/GPU control (Material 3 single-page UI, collapsible Advanced section, two-way `PowerProfileWatcher` sync, D3cold-safe reads, `Force sleep dGPU`, unsupported profile filtering) |
 | `dropShelf` | Local custom daemon plugin | macOS Yoink/Dropover-inspired top-center drag-and-drop file shelf (`Super + U`) with thumbnails, drag-out, `wl-copy` URI copy, and persistence |
+| `wallpaperHub` | Local custom daemon plugin | Unified Material 3 Expressive wallpaper manager (`Gallery`, `Workspaces` static pin & category pool per workspace, compact `Settings` with `awww` transitions, dynamic Matugen seed color sync, global auto-cycle, pause on battery, and history undo) |
 
 ## Registry Plugins (`config/dms/plugins.lock.json`)
 

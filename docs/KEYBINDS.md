@@ -16,7 +16,9 @@ On Turkish Q (`kb_layout = "tr"`), physical `I` sends `idotless`, so Color Picke
 | `SUPER + M` | Music app (`appimage-ytm-rs`) |
 | `SUPER + V` | Clipboard history (`dms ipc call clipboard toggle`) |
 | `SUPER + .` | Emoji picker (`dms ipc call spotlight toggleQuery ":e "`) |
-| `SUPER + B` | Wallpaper / Theme picker (`quickshell` / `wofi`) |
+| `SUPER + B` | Wallpaper / Theme picker (`quickshell` slanted picker with `Random` & `Advanced` Wallpaper Hub) |
+| `SUPER + Shift + B` | Random wallpaper with `awww` transition (`dms ipc call wallpaperHub random`) |
+| `SUPER + Ctrl + B` | Previous wallpaper / undo (`dms ipc call wallpaperHub prev`) |
 | `SUPER + U` | Drop Shelf — top-center drag & drop file shelf (`dms ipc call dropShelf toggle`) |
 | `SUPER + X` | Workspace Overview — active workspaces only (`dms ipc call hypr toggleOverview`) |
 | `SUPER + K` | Keybinds cheatsheet (`dms ipc call keybinds toggleWithPath hyprland ~/.config/hypr/dms-cheatsheet`) |
