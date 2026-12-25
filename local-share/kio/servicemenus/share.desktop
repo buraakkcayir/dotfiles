@@ -6,4 +6,4 @@ Actions=sendBlip;
 [Desktop Action sendBlip]
 Name=Send via Blip
 Icon=net.blip.Blip
-Exec=blip %F
+Exec=bash -c 'args=(); for f in "$@"; do args+=(--file="$f"); done; exec blip "${args[@]}"' _ %F
