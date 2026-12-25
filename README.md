@@ -114,7 +114,7 @@ Plugin details and lockfile: [`packages/dms-plugins.md`](packages/dms-plugins.md
 | **Model** | Acer Nitro AN515-46 |
 | **Kernel** | `7.4.0-3-cachyos` |
 | **CPU** | AMD Ryzen 5 6600H (6C / 12T) |
-| **GPU** | AMD Radeon 660M/680M + NVIDIA RTX 3050 Mobile (PRIME offload) |
+| **GPU** | AMD Radeon 660M + NVIDIA RTX 3050 Mobile (4 GB VRAM) |
 | **RAM** | 16 GB |
 | **Wi-Fi** | MediaTek MT7922 (Wi-Fi 6E) |
 | **Display** | `eDP-1` — `1920x1080@144Hz`, scale `1` |
