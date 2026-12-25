@@ -9,7 +9,7 @@ style = "Regular"
 [window]
 padding = { x = 10, y = 10 }
 decorations = "None"
-opacity = 1.0
+opacity = 0.60
 blur = true
 
 [scrolling]

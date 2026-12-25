@@ -9,7 +9,7 @@ confirm-close-surface = false
 
 background = #0e0f08
 foreground = #e4e1e9
-background-opacity = 1.0
+background-opacity = 0.60
 background-blur = true
 config-file = ?~/.config/ghostty/matugen.conf
 
