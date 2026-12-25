@@ -425,8 +425,8 @@ for i = 1, 10 do
     bind(mainMod .. " + ALT + " .. key,   function() return hl.dsp.window.move({ workspace = i }) end)
     bind(mainMod .. " + SHIFT + " .. key, function() return hl.dsp.window.move({ workspace = i, follow = false }) end)
 end
-bind(mainMod .. " + PERIOD", function() return switch_workspace("e+1") end)
-bind(mainMod .. " + COMMA",  function() return switch_workspace("e-1") end)
+-- bind(mainMod .. " + PERIOD", function() return switch_workspace("e+1") end)
+-- bind(mainMod .. " + COMMA",  function() return switch_workspace("e-1") end)
 bind(mainMod .. " + SLASH",  function() return switch_workspace("previous") end)
 bind(mainMod .. " + mouse_down", function() return switch_workspace("e+1") end)
 bind(mainMod .. " + mouse_up",   function() return switch_workspace("e-1") end)
