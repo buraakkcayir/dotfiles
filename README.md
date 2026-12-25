@@ -19,49 +19,41 @@ Dynamic colors are generated with Matugen so Hyprland, terminals, GTK/KDE apps, 
 
 ## Screenshots
 
-| Active-only Workspace Overview (`Super + X`) | Drop Shelf (`Super + U`) |
+| Wallpaper Hub — Workspaces (Pin or Category Pool) | Wallpaper Hub — Gallery |
 | :---: | :---: |
-| <img src="assets/screenshots/overview.webp" alt="Workspace Overview" /> | <img src="assets/screenshots/drop-shelf.webp" alt="Drop Shelf" /> |
+| <img src="assets/screenshots/wallpaper-hub-workspaces.webp" alt="Wallpaper Hub Workspaces" /> | <img src="assets/screenshots/wallpaper-hub-gallery.webp" alt="Wallpaper Hub Gallery" /> |
 
-| Acer Sense (`acerSenseLocal`) | Keybinds Cheatsheet (`Super + K`) |
+| Dolphin + Ghostty (Matched 0.60 Glass + Matugen) | Active-only Workspace Overview (`Super + X`) |
 | :---: | :---: |
-| <img src="assets/screenshots/acer-sense-advanced.webp" alt="Acer Sense" /> | <img src="assets/screenshots/keybinds.webp" alt="Keybinds Cheatsheet" /> |
+| <img src="assets/screenshots/dolphin.webp" alt="Dolphin and Ghostty" /> | <img src="assets/screenshots/overview.webp" alt="Workspace Overview" /> |
 
-| Dolphin (Dark Selection + Blip Action) | Music Player (Synced Lyrics) |
+| Slanted Theme Picker (`Super + B`) | Drop Shelf (`Super + U`) |
 | :---: | :---: |
-| <img src="assets/screenshots/dolphin.webp" alt="Dolphin" /> | <img src="assets/screenshots/music-app.webp" alt="Music Player" /> |
+| <img src="assets/screenshots/theme-picker.webp" alt="Theme Picker" /> | <img src="assets/screenshots/drop-shelf.webp" alt="Drop Shelf" /> |
 
 <details>
-<summary><b>More screenshots</b> (desktop, terminal, launcher, control center, battery, lockscreen, theme picker...)</summary>
+<summary><b>More screenshots</b> (desktop, wallpaper hub settings, control center, dashboard, launcher, music, media, acer sense, keybinds, lockscreen)</summary>
 <br />
 
-| Desktop | Ghostty + fastfetch |
+| Desktop | Wallpaper Hub — Settings |
 | :---: | :---: |
-| <img src="assets/screenshots/desktop.webp" alt="Desktop" /> | <img src="assets/screenshots/terminal.webp" alt="Terminal" /> |
+| <img src="assets/screenshots/desktop.webp" alt="Desktop" /> | <img src="assets/screenshots/wallpaper-hub-settings.webp" alt="Wallpaper Hub Settings" /> |
 
-| Slanted Theme Picker (`Super + B`) | Spotlight Launcher (`Super`) |
+| Control Center | Dashboard & Calendar |
 | :---: | :---: |
-| <img src="assets/screenshots/theme-picker.webp" alt="Theme Picker" /> | <img src="assets/screenshots/launcher.webp" alt="Launcher" /> |
+| <img src="assets/screenshots/control-center.webp" alt="Control Center" /> | <img src="assets/screenshots/dashboard.webp" alt="Dashboard" /> |
 
-| Control Center | Battery & Connected Devices |
+| Spotlight Launcher (`Super`) | Keybinds Cheatsheet (`Super + K`) |
 | :---: | :---: |
-| <img src="assets/screenshots/control-center.webp" alt="Control Center" /> | <img src="assets/screenshots/battery.webp" alt="Battery" /> |
+| <img src="assets/screenshots/launcher.webp" alt="Launcher" /> | <img src="assets/screenshots/keybinds.webp" alt="Keybinds Cheatsheet" /> |
 
-| Acer Sense (Collapsed) | Lockscreen (`Super + L`) |
+| Music Player (Synced Lyrics) | Media Popup |
 | :---: | :---: |
-| <img src="assets/screenshots/acer-sense.webp" alt="Acer Sense Collapsed" /> | <img src="assets/screenshots/lockscreen.webp" alt="Lockscreen" /> |
+| <img src="assets/screenshots/music-app.webp" alt="Music Player" /> | <img src="assets/screenshots/media.webp" alt="Media Popup" /> |
 
-| Screenshot Annotate (`Print`) | Dashboard & Calendar |
+| Acer Sense (`acerSenseLocal`) | Lockscreen (`Super + L`) |
 | :---: | :---: |
-| <img src="assets/screenshots/annotate.webp" alt="Annotate Mode" /> | <img src="assets/screenshots/dashboard.webp" alt="Dashboard" /> |
-
-| Media Player | Weather |
-| :---: | :---: |
-| <img src="assets/screenshots/media.webp" alt="Media Player" /> | <img src="assets/screenshots/weather.webp" alt="Weather" /> |
-
-| Process List (`Super + Esc`) |
-| :---: |
-| <img src="assets/screenshots/process-list.webp" width="80%" alt="Process List" /> |
+| <img src="assets/screenshots/acer-sense.webp" alt="Acer Sense" /> | <img src="assets/screenshots/lockscreen.webp" alt="Lockscreen" /> |
 
 </details>
 
@@ -71,11 +63,15 @@ Dynamic colors are generated with Matugen so Hyprland, terminals, GTK/KDE apps, 
 
 Small fixes and plugins I wrote or forked to iron out day-to-day annoyances:
 
+- **Wallpaper Hub (`config/dms/plugins/wallpaperHub/` + `scripts/wallpaper-hub`)** — Unified Material 3 Expressive wallpaper manager with three tabs: `Gallery` (category strip + 4×3 grid + quick assign), `Workspaces` (pin a fixed wallpaper or assign a random category pool per workspace without switching), and compact `Settings` (`awww` transitions, duration/FPS segmented controls, global auto-cycle, pause on battery, pause during fullscreen/GameMode, history undo). `Super + Shift + B` picks a random wallpaper, `Super + Ctrl + B` steps back.
+- **Hidden DMS wallpaper layer (`Modules/WallpaperBackground.qml`)** — Keeps the desktop right-click menu alive while letting `awww` transitions render directly underneath and DMS dynamic seed colors stay synced.
 - **Drop Shelf (`config/dms/plugins/dropShelf/`)** — A top-center drag-and-drop file shelf (`Super + U`) similar to Yoink/Dropover. Drop files in, switch workspaces, drag them back out or copy as `text/uri-list`. Items persist across restarts.
 - **Acer Sense fork (`config/dms/plugins/acerSenseLocal/`)** — Detached fork of `dms-acer-sense` reshaped into a single Material 3 card with a collapsible Advanced section (`Hybrid` / `iGPU` / `dGPU` + `Force sleep dGPU`), two-way `PowerProfileWatcher` sync, D3cold-safe GPU polling, and unsupported `linuwu_sense` profiles filtered out.
+- **Ghostty + Dolphin matched glass (`config/matugen/templates/ghostty.conf.tmpl` + `config/darklyrc`)** — Ghostty pulls live Matugen `surface_container_lowest` / `primary` colors and reloads on `SIGUSR2`. Both Dolphin (Darkly) and Ghostty use `0.60` background opacity under uniform Hyprland `0.88` window opacity and dual-Kawase blur (`size=6, passes=4, noise=0.008`).
 - **Active-only Overview (`WorkspaceOverlays/`)** — Modifies DMS's Hyprland overview to hide empty workspaces, auto-scale the grid to the screen, and center it instead of pinning it to the top.
 - **Originating-workspace launches (`Services/SessionService.qml`)** — Captures the active workspace when launching from Spotlight so slow apps still open where you triggered them (`hl.dsp.exec_cmd(..., { workspace = "<id> silent" })`). Tracked upstream in `duxlabs-dev/dux-shell#4793`.
 - **Special-workspace focus guard (`Common/KeyboardFocus.qml`)** — Closing a bar popout on an empty workspace used to re-activate a hidden `special:` window and pull it back on screen; `captureActiveToplevel()` now ignores windows outside the focused workspace.
+- **Clipboard thumbnail cache (`Modals/Clipboard/ClipboardThumbnail.qml`)** — Enables `cache: true` on clipboard image thumbnails to eliminate open lag.
 - **Lockscreen focus fix (`Modules/Lock/LockSurface.qml`)** — Guards password field refocus behind `!lockContent.powerMenuOpen` (`duxlabs-dev/dux-shell#4727`).
 - **Auto workspace compaction (`config/hypr/hyprland.lua`)** — Listens to `workspace.removed` and shifts remaining workspaces down gap-free while leaving an active empty workspace alone.
 - **Dolphin & KDE contrast (`config/matugen/templates/kde.colors.tmpl`)** — Uses `primary_container` / `on_primary_container` for selection and hover states so Dolphin's `Size`/`Modified` columns and context menus stay readable with dark themes. Right-click menu is trimmed down to `Send via Blip`.
@@ -90,12 +86,12 @@ Small fixes and plugins I wrote or forked to iron out day-to-day annoyances:
 | :--- | :--- | :--- |
 | **Distro** | CachyOS Linux | Arch-based, rolling |
 | **WM** | Hyprland 0.57 (Lua) | Popup blur, workspace compaction |
-| **Shell / Bar** | DankMaterialShell (DMS) | 12 QML overrides + local & registry plugins |
+| **Shell / Bar** | DankMaterialShell (DMS) | 14 QML overrides + local & registry plugins |
 | **Theme / Wallpaper UI** | Quickshell | Custom slanted `theme-picker` (`wofi` fallback) |
 | **Wallpaper Engine** | `awww` | Animated transitions |
 | **Dynamic Colors** | Matugen | Syncs Hyprland, terminals, KDE/Qt, GTK3/4, Quickshell |
 | **Session** | UWSM | `config/uwsm/env` and `env-hyprland` |
-| **Terminal** | Ghostty | Alacritty as backup (`#131318`, `0.92` opacity) |
+| **Terminal** | Ghostty | Alacritty as backup (live Matugen colors, `0.60` glass opacity) |
 | **Fonts** | Google Sans Flex / JetBrainsMono Nerd Font Mono | `fontconfig`, GTK 3/4, KDE, `qt6ct`, Zen Browser |
 | **Shell Prompt** | Zsh + Powerlevel10k | With `ff-accent` wrapper |
 | **File Manager** | Dolphin | Popup blur, cleaned right-click menu (`Send via Blip`) |
@@ -127,13 +123,15 @@ Portability notes for other machines: [`docs/SETUP_NOTES.md`](docs/SETUP_NOTES.m
 
 ```text
 dotfiles/
-├── assets/screenshots/       # WebP showcase images (~2.9 MB total)
+├── assets/screenshots/       # WebP showcase images (~2.7 MB total)
 ├── config/
 │   ├── hypr/                 # Hyprland 0.57 Lua config, colors.lua, dms-cheatsheet
-│   ├── dms/                  # settings.json, plugins.lock.json, local plugins (acerSenseLocal, dropShelf)
-│   ├── ghostty/ alacritty/   # Terminal configs
+│   ├── dms/                  # settings.json, plugins.lock.json, local plugins (acerSenseLocal, dropShelf, wallpaperHub)
+│   ├── ghostty/ alacritty/   # Terminal configs (live Matugen theming)
+│   ├── qt6ct/                # Qt6 palette & fonts
+│   ├── darklyrc              # Darkly opacity settings for Dolphin
 │   ├── fontconfig/           # Google Sans Flex + JetBrainsMono Nerd Font Mono aliases
-│   ├── matugen/              # Templates for GTK, KDE/Dolphin, Konsole, Hyprland, Quickshell
+│   ├── matugen/              # Templates for GTK, KDE/Dolphin, Ghostty, Konsole, Hyprland, Quickshell
 │   ├── quickshell/           # Slanted theme-picker
 │   ├── gtk-3.0/ gtk-4.0/     # GTK settings and CSS
 │   ├── fastfetch/ btop/ cava/
@@ -147,7 +145,7 @@ dotfiles/
 ├── local-share/
 │   ├── applications/         # Ghostty and DMS Notepad desktop entries
 │   ├── kio/servicemenus/     # Hides duplicate Ghostty entry, adds Send via Blip
-│   └── dms-shell-override/   # 12 customized DMS QML files
+│   └── dms-shell-override/   # 14 customized DMS QML files
 ├── home/                     # .zshrc and .gtkrc-2.0
 ├── scripts/                  # wallpaper-*, ff-accent, cava-accent-sync, ocr-capture, gpu-run, librepods-*, apple-*
 ├── packages/                 # core.txt, optional.txt, dms-plugins.md

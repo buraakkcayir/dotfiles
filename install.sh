@@ -110,7 +110,7 @@ for p in acerSenseLocal dropShelf wallpaperHub; do
 done
 
 # Single config files
-for f in gamemode.ini kservicemenurc mimeapps.list topgrade.toml; do
+for f in darklyrc gamemode.ini kservicemenurc mimeapps.list topgrade.toml; do
   link_item "$REPO_DIR/config/$f" "$HOME/.config/$f"
 done
 
