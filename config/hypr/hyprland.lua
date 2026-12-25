@@ -21,7 +21,7 @@ hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Classic")
 hl.env("HYPRCURSOR_SIZE", "24")
 local function uapp(cmd) return "uwsm app -- " .. cmd end
 local terminal    = uapp("ghostty")
-local fileManager = uapp("dolphin")
+local fileManager = uapp("/home/burak/.local/bin/dolphin-cloud-launcher.sh")
 local browser     = uapp("zen-browser")
 local music       = uapp("gtk-launch appimage-ytm-rs")
 local launcher    = "dms ipc call spotlight toggle"
