@@ -25,6 +25,7 @@ PluginComponent {
     property string autoCycle: "off"
     property string randomScope: "all" // "all" or "category"
     property bool pauseOnBattery: false
+    property bool pauseOnFullscreen: true
     property bool perWorkspace: false
     property string currentWallpaper: ""
     property string toastText: ""
@@ -74,6 +75,7 @@ PluginComponent {
             autoCycle: root.autoCycle,
             randomScope: root.randomScope,
             pauseOnBattery: root.pauseOnBattery,
+            pauseOnFullscreen: root.pauseOnFullscreen,
             perWorkspace: root.perWorkspace
         };
         saveProc.command = ["sh", "-c", "mkdir -p \"$(dirname \"$1\")\" && printf '%s\\n' \"$2\" > \"$1\"", "--", root.cfgPath, JSON.stringify(obj, null, 2)];
@@ -313,6 +315,7 @@ PluginComponent {
                     if (cfg.autoCycle) root.autoCycle = String(cfg.autoCycle);
                     if (cfg.randomScope) root.randomScope = String(cfg.randomScope);
                     if (cfg.pauseOnBattery !== undefined) root.pauseOnBattery = Boolean(cfg.pauseOnBattery);
+                    if (cfg.pauseOnFullscreen !== undefined) root.pauseOnFullscreen = Boolean(cfg.pauseOnFullscreen);
                     if (cfg.perWorkspace !== undefined) root.perWorkspace = Boolean(cfg.perWorkspace);
                     root.updateCycleTimer();
                 } catch (e) {}
@@ -1830,6 +1833,35 @@ PluginComponent {
                                             checked: root.pauseOnBattery
                                             onToggled: {
                                                 root.pauseOnBattery = !root.pauseOnBattery;
+                                                root.saveConfig();
+                                            }
+                                        }
+                                    }
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 12
+                                        ColumnLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 2
+                                            StyledText {
+                                                text: "Pause while gaming"
+                                                font.pixelSize: Theme.fontSizeSmall + 1
+                                                font.weight: Theme.fontWeightMedium
+                                                color: Theme.surfaceText
+                                            }
+                                            StyledText {
+                                                Layout.fillWidth: true
+                                                text: "Skip auto-cycle during fullscreen or GameMode"
+                                                elide: Text.ElideRight
+                                                font.pixelSize: Theme.fontSizeSmall - 1
+                                                color: Theme.surfaceVariantText
+                                            }
+                                        }
+                                        M3Switch {
+                                            checked: root.pauseOnFullscreen
+                                            onToggled: {
+                                                root.pauseOnFullscreen = !root.pauseOnFullscreen;
                                                 root.saveConfig();
                                             }
                                         }

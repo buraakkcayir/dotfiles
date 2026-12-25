@@ -311,6 +311,18 @@ PY
             done
             [ "$on_ac" = "1" ] || exit 0
         fi
+        # Skip automatic cycle while gaming (GameMode active) or fullscreen window is focused
+        if [ "$(get_cfg pauseOnFullscreen true)" = "true" ]; then
+            if command -v gamemoded >/dev/null 2>&1 && gamemoded -s 2>/dev/null | grep -qi "is active"; then
+                exit 0
+            fi
+            if command -v hyprctl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+                fs_state="$(hyprctl activewindow -j 2>/dev/null | jq -r '.fullscreen // 0' 2>/dev/null || echo 0)"
+                if [ "$fs_state" != "0" ] && [ "$fs_state" != "false" ] && [ "$fs_state" != "null" ]; then
+                    exit 0
+                fi
+            fi
+        fi
         effect="$(get_cfg effect random)"
         scope="$(get_cfg randomScope category)"
         global_cat="all"
