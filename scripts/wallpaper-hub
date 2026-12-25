@@ -94,6 +94,7 @@ apply_image() {
                 dms ipc call wallpaper set "$img" >/dev/null 2>&1 || true
             fi
             matugen image "$img" -m dark --source-color-index 0 >/dev/null 2>&1 || true
+            pkill -USR2 ghostty >/dev/null 2>&1 || true
             if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
                 plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
                 plasma-apply-colorscheme MatugenDark >/dev/null 2>&1 || true

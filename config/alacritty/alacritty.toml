@@ -9,7 +9,7 @@ style = "Regular"
 [window]
 padding = { x = 10, y = 10 }
 decorations = "None"
-opacity = 0.76
+opacity = 1.0
 blur = true
 
 [scrolling]
@@ -19,7 +19,7 @@ history = 100000
 style = { shape = "Block", blinking = "Off" }
 
 [colors.primary]
-background = "#0c0c10"
+background = "#0e0f08"
 foreground = "#e4e1e9"
 
 [colors.normal]

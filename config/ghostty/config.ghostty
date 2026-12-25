@@ -7,10 +7,11 @@ window-padding-y = 10
 window-decoration = none
 confirm-close-surface = false
 
-background = #0c0c10
+background = #0e0f08
 foreground = #e4e1e9
-background-opacity = 0.76
+background-opacity = 1.0
 background-blur = true
+config-file = ?~/.config/ghostty/matugen.conf
 
 cursor-style = block
 cursor-style-blink = false

@@ -24,3 +24,7 @@ output_path = "~/.config/gtk-4.0/colors.css"
 [templates.quickshell_picker]
 input_path = "~/.config/matugen/templates/quickshell-colors.json.tmpl"
 output_path = "~/.config/quickshell/theme-picker/colors.json"
+
+[templates.ghostty]
+input_path = "~/.config/matugen/templates/ghostty.conf.tmpl"
+output_path = "~/.config/ghostty/matugen.conf"
