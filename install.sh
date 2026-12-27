@@ -153,6 +153,16 @@ if [ "$INSTALL_SHELL" -eq 1 ]; then
   link_item "$REPO_DIR/home/.gtkrc-2.0" "$HOME/.gtkrc-2.0"
 fi
 
+# Zen Browser userChrome.css & curated user.js (if a default release profile exists)
+if [ -d "$REPO_DIR/config/zen" ] && [ -d "$HOME/.zen" ]; then
+  for profile in "$HOME/.zen/"*.Default\ \(release\); do
+    [ -d "$profile" ] || continue
+    [ -f "$REPO_DIR/config/zen/userChrome.css" ] && link_item "$REPO_DIR/config/zen/userChrome.css" "$profile/chrome/userChrome.css"
+    [ -f "$REPO_DIR/config/zen/user.js" ] && link_item "$REPO_DIR/config/zen/user.js" "$profile/user.js"
+    break
+  done
+fi
+
 echo ""
 if [ "$DRY_RUN" -eq 1 ]; then
   echo "Dry-run complete. Run './install.sh' to apply."

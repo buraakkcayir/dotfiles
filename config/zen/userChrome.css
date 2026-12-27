@@ -1,0 +1,13 @@
+/* Readable dark Material-style tooltips for Zen Browser (above Hyprland popups_ignorealpha) */
+tooltip,
+#tabbrowser-tab-tooltip,
+#aHTMLTooltip {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  background-color: rgba(20, 20, 26, 0.92) !important;
+  color: #e6e1e9 !important;
+  border: none !important;
+  border-radius: 16px !important;
+  padding: 8px 16px !important;
+  box-shadow: none !important;
+}
