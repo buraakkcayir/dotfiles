@@ -1,0 +1,12 @@
+[Unit]
+Description=Live DMS/Matugen M3 color token HTTP + SSE server (localhost only)
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/bin/dms-colors-serve
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

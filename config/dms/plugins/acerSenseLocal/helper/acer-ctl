@@ -225,20 +225,6 @@ case "$action" in
             echo "Error: NVIDIA PCI device not found" >&2
             exit 1
         fi
-        # Check if any process is actively holding /dev/nvidia* open
-        pids=""
-        if command -v fuser >/dev/null 2>&1; then
-            pids=$(fuser /dev/nvidia0 /dev/nvidiactl /dev/nvidia-modeset /dev/nvidia-uvm 2>/dev/null | tr -s ' ' '\n' | grep -E '^[0-9]+$' | sort -u || true)
-        fi
-        if [ -n "$pids" ]; then
-            names=""
-            for pid in $pids; do
-                comm=$(ps -p "$pid" -o comm= 2>/dev/null | tr -d '\n' || true)
-                [ -n "$comm" ] && names="${names:+$names, }$comm($pid)"
-            done
-            echo "Held awake by: ${names:-unknown process}" >&2
-            exit 1
-        fi
         # Give runtime PM a moment to suspend back into D3cold
         sleep 1.2
         state="unknown"
@@ -253,11 +239,27 @@ case "$action" in
                 esac
             fi
         done
-        echo "dGPU state: $state"
-        if [ "$state" != "suspended" ] && [ "$state" != "suspending" ]; then
-            echo "dGPU is still $state (runtime PM set to auto)" >&2
+        if [ "$state" = "suspended" ] || [ "$state" = "suspending" ]; then
+            echo "dGPU state: $state"
+            exit 0
+        fi
+        # Only report holding processes when the dGPU actually failed to suspend
+        pids=""
+        if command -v fuser >/dev/null 2>&1; then
+            pids=$(fuser /dev/nvidia0 /dev/nvidiactl /dev/nvidia-modeset /dev/nvidia-uvm 2>/dev/null | tr -s ' ' '\n' | grep -E '^[0-9]+$' | sort -u || true)
+        fi
+        if [ -n "$pids" ]; then
+            names=""
+            for pid in $pids; do
+                comm=$(ps -p "$pid" -o comm= 2>/dev/null | tr -d '\n' || true)
+                [ -n "$comm" ] && names="${names:+$names, }$comm($pid)"
+            done
+            echo "Held awake by: ${names:-unknown process}" >&2
             exit 1
         fi
+        echo "dGPU state: $state" >&2
+        echo "dGPU is still $state (runtime PM set to auto)" >&2
+        exit 1
         exit 0
         ;;
     gpu)

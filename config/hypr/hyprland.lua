@@ -82,7 +82,7 @@ hl.config({
         active_opacity = 0.88,
         inactive_opacity = 0.88,
         shadow = { enabled = false },
-        blur = { enabled = true, size = 6, passes = 4, noise = 0.008, contrast = 0.96, brightness = 0.85, new_optimizations = true, vibrancy = 0.22, popups = false, popups_ignorealpha = 0.2 },
+        blur = { enabled = true, size = 6, passes = 4, noise = 0.008, contrast = 0.96, brightness = 0.85, new_optimizations = true, vibrancy = 0.22, popups = true, popups_ignorealpha = 0.5 },
     },
 
     animations = { enabled = true },
@@ -526,3 +526,6 @@ require("dms.binds-user")
 require("dms.input")
 require("dms.layout")
 require("dms.animations")
+
+-- Keep screen dimmer overlay sharp (no compositor blur)
+hl.layer_rule({ match = { namespace = "^dms:screen-dimmer$" }, blur = false, ignore_alpha = 1.0, no_anim = true })

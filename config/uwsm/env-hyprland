@@ -1,15 +1,18 @@
-# UWSM: Hyprland session-specific environment variables (shell syntax)
+# UWSM: Hyprland oturumuna özel ortam değişkenleri (shell sözdizimi)
 export HYPRCURSOR_THEME=Bibata-Modern-Classic
 export HYPRCURSOR_SIZE=24
 export XCURSOR_THEME=Bibata-Modern-Classic
 export XCURSOR_SIZE=24
 export QT_CURSOR_SIZE=24
 
-# Use qt6ct for Qt theming
+# Qt uygulamaları KDE renk şeması / Darkly stilini kullansın
 export QT_QPA_PLATFORMTHEME=qt6ct
 
-# Drive display on AMD iGPU, keep NVIDIA for PRIME offload
-export AQ_DRM_DEVICES=/dev/dri/card2:/dev/dri/card1
+# Sadece AMD iGPU ekranı sürsün (dGPU RTD3/sleep çalışsın; HDMI gerekirse :/dev/dri/card1 ekle)
+# NOT: Aquamarine AQ_DRM_DEVICES değerini ':' ile böldüğü için pci-0000:75:00.0-card gibi ':' içeren path kullanılamaz.
+export AQ_DRM_DEVICES=/dev/dri/card2
+# libglvnd'nin 10_nvidia.json yerine Mesa (AMD iGPU) EGL yüklemesi için; yoksa Hyprland ve hyprpolkitagent dGPU'yu açık tutuyor.
+export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
 
 export ELECTRON_OZONE_PLATFORM_HINT=auto
 
