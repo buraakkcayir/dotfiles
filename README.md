@@ -4,7 +4,7 @@ CachyOS + Hyprland (Lua) + DankMaterialShell (DMS) setup on an Acer Nitro AN515-
 Dynamic colors are generated with Matugen so Hyprland, terminals, GTK/KDE apps, and Quickshell stay in sync with the active wallpaper.
 
 <p align="center">
-  <img src="assets/screenshots/terminal-showcase.webp" width="96%" alt="btop, fastfetch, and cava" />
+  <img src="assets/showcase.webp" width="96%" alt="Desktop showcase — Lock Screen, Acer Sense, dynamic Material 3 colors, wallpaper transitions, btop/fastfetch/cava" />
 </p>
 
 <p align="center">

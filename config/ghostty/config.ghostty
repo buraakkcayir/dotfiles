@@ -6,6 +6,7 @@ window-padding-x = 10
 window-padding-y = 10
 window-decoration = none
 confirm-close-surface = false
+app-notifications = no-config-reload
 
 background = #0e0f08
 foreground = #e4e1e9
